@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>מזג אוויר</title>
+  <meta name="app-version" content="1.0" />
 
   <!-- ===================== SETTINGS ===================== -->
   <!-- Paste your Cloudflare Worker URL here (no trailing slash).
@@ -187,6 +188,7 @@
       </div>
     </section>
 
+    <p id="versionLine" class="text-center text-xs text-slate-400" dir="rtl"></p>
     <p class="text-center text-xs text-slate-400">
       נתונים: Open-Meteo<span id="creditRainbow" class="hidden"> · Rainbow.ai</span><span id="creditRadar" class="hidden"> · מכ״ם: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener" class="underline">RainViewer</a></span>
     </p>
@@ -213,6 +215,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
+  const APP_VERSION = '1.0';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -250,7 +253,7 @@
   ['cityName','updatedTime','statusBanner','nowEmoji','nowCondition','nowTemp','nowWind','nowSource',
    'minutesSource','rainOutlook','minuteRows','daySelect','hourSelect','pickedEmoji','pickedCondition',
    'pickedTemp','pickedWind','pickedProb','gpsBtn','refreshBtn','refreshIcon','openSearchBtn','closeSearchBtn',
-   'searchOverlay','citySearchInput','searchResults','creditRainbow','creditRadar'].forEach((id) => { el[id] = $(id); });
+   'searchOverlay','citySearchInput','searchResults','creditRainbow','creditRadar','versionLine'].forEach((id) => { el[id] = $(id); });
 
   /* =====================================================================
    * 2. Small helpers
@@ -488,6 +491,8 @@
 
     el.cityName.textContent = location.name;
     el.updatedTime.textContent = `• עודכן ${fmtTime(fetchedAt)}`;
+    el.versionLine.textContent = `גרסת אפליקציה ${APP_VERSION}` +
+      (PROXY_URL ? ` · גרסת שרת ${proxy?.version || 'לא ידועה'}` : '');
     el.creditRainbow.classList.toggle('hidden', !nowcast);
     const radar = freshRadar(proxy, t0);
     // Rainbow is a true radar forecast; where we have it, it leads. Otherwise the observed radar does.
