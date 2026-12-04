@@ -243,6 +243,7 @@
   let loadSeq = 0;              // guards against out-of-order responses
   let searchSeq = 0;
   let searchDebounceTimer = null;
+  let userPickedTime = false;   // true only after the user changes day/hour themselves
 
   const $ = (id) => document.getElementById(id);
   const el = {};
@@ -410,6 +411,7 @@
       if (seq !== loadSeq) return;                 // a newer request has started
       if (!om || !om.current) throw new Error('bad data');
 
+      if (!currentLocation || distanceKm(location, currentLocation) > 1) userPickedTime = false;
       state = { location, om, proxy, fetchedAt: nowSec() };
       currentLocation = location;
       if (location.persist !== false) saveLocation(location);
@@ -500,6 +502,8 @@
     if (pickers) {
       populatePickers(om, model, t0);
       renderPickedTime();
+    } else if (!userPickedTime && document.activeElement !== el.daySelect && document.activeElement !== el.hourSelect) {
+      if (applyDefaultPick(om.hourly, model, t0)) renderPickedTime();
     }
   }
 
@@ -589,16 +593,26 @@
       }
     }
 
-    if (!firstFill && prevDay && dates.includes(prevDay)) {
+    const keep = !firstFill && userPickedTime && prevDay && dates.includes(prevDay) &&
+      model.toEpoch(`${prevDay}T${prevHour}:00`) + 3600 > t0;   // never keep an hour that is over
+    if (keep) {
       el.daySelect.value = prevDay;
       el.hourSelect.value = prevHour;
     } else {
-      // default: the next full hour, rolling over to tomorrow when needed
-      const idx = h.time.findIndex((t) => model.toEpoch(t) > t0);
-      const pick = idx !== -1 ? h.time[idx] : h.time[0];
-      el.daySelect.value = pick.slice(0, 10);
-      el.hourSelect.value = pick.slice(11, 13);
+      userPickedTime = false;
+      applyDefaultPick(h, model, t0);
     }
+  }
+
+  /** Default selection: the next full hour (rolls over to tomorrow). Returns true if it changed. */
+  function applyDefaultPick(h, model, t0) {
+    const idx = h.time.findIndex((t) => model.toEpoch(t) > t0);
+    const pick = idx !== -1 ? h.time[idx] : h.time[0];
+    const day = pick.slice(0, 10), hour = pick.slice(11, 13);
+    if (el.daySelect.value === day && el.hourSelect.value === hour) return false;
+    el.daySelect.value = day;
+    el.hourSelect.value = hour;
+    return true;
   }
 
   function renderPickedTime() {
@@ -788,8 +802,8 @@
   });
   el.gpsBtn.addEventListener('click', () => detectLocation(true));
   el.refreshBtn.addEventListener('click', () => loadWeather(currentLocation || loadSavedLocation() || DEFAULT_LOCATION));
-  el.daySelect.addEventListener('change', renderPickedTime);
-  el.hourSelect.addEventListener('change', renderPickedTime);
+  el.daySelect.addEventListener('change', () => { userPickedTime = true; renderPickedTime(); });
+  el.hourSelect.addEventListener('change', () => { userPickedTime = true; renderPickedTime(); });
 
   // Keep "in X minutes" honest without new network calls
   setInterval(() => { if (state && document.visibilityState === 'visible') render({ pickers: false }); }, 60 * 1000);
