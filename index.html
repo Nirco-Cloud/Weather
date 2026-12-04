@@ -457,7 +457,15 @@
     if (ncNow) { nowRate = ncNow.rate; nowType = ncNow.type; }
     if (!live && isNum(cur.precipitation)) nowRate = cur.precipitation * 4; // mm per 15 min -> mm/h
 
-    const nowInfo = describe({ rate: nowRate, type: nowType, code: cur.weather_code ?? 0, isDay, trustCode: !live });
+    // Only real radar (Rainbow) may overrule the model with "dry". AccuWeather has missed rain
+    // in Israel, so when it says dry but Open-Meteo says rain, show the rain.
+    const trustDry = nowcast?.source === 'rainbow';
+    let mixed = false;
+    let nowInfo = describe({ rate: nowRate, type: nowType, code: cur.weather_code ?? 0, isDay, trustCode: !live });
+    if (live && !nowInfo.wet && !trustDry) {
+      const modelNow = describe({ rate: isNum(cur.precipitation) ? cur.precipitation * 4 : 0, code: cur.weather_code ?? 0, isDay, trustCode: true });
+      if (modelNow.wet) { nowInfo = modelNow; mixed = true; }
+    }
     const baseTemp = cur.temperature_2m;
     const nowWind = cur.wind_speed_10m;
 
@@ -465,7 +473,7 @@
     el.nowCondition.textContent = nowInfo.label;
     el.nowTemp.textContent = isNum(baseTemp) ? `${Math.round(baseTemp)}°` : '--°';
     el.nowWind.textContent = isNum(nowWind) ? `${Math.round(nowWind)} קמ״ש` : '-- קמ״ש';
-    el.nowSource.textContent = nowcast ? 'טמפ׳ ורוח: Open-Meteo · גשם: מכ״ם' : 'לפי מודל Open-Meteo';
+    el.nowSource.textContent = !nowcast || mixed ? 'לפי מודל Open-Meteo' : 'טמפ׳ ורוח: Open-Meteo · גשם: מכ״ם';
 
     /* ---- NEXT MINUTES ---- */
     const modelNowTemp = model.tempAt(t0);
@@ -479,6 +487,10 @@
       let info;
       if (nc) {
         info = describe({ rate: nc.rate, type: nc.type, code: slot.code, isDay });
+        if (!info.wet && !trustDry) {
+          const m = describe({ rate: slot.rate, type: slot.snow ? 'snow' : null, code: slot.code, isDay, trustCode: true });
+          if (m.wet) { info = m; mixed = true; }
+        }
       } else {
         if (nowcast) usedModelForMinutes = true;
         info = describe({ rate: slot.rate, type: slot.snow ? 'snow' : null, code: slot.code, isDay, trustCode: !nowcast });
@@ -495,8 +507,9 @@
       el.minuteRows.appendChild(minuteRow(`בעוד ${n} דק׳`, emoji, label, temp));
     });
 
-    el.minutesSource.textContent = nowcast && !usedModelForMinutes ? 'לפי מכ״ם גשם' : 'הערכה לפי מודל';
-    renderOutlook(nowcast, t0, nowInfo.wet);
+    el.minutesSource.textContent = mixed ? 'מכ״ם + מודל' : nowcast && !usedModelForMinutes ? 'לפי מכ״ם גשם' : 'הערכה לפי מודל';
+    // When the sources disagree, the radar-style "rain starts / stops in X min" line can't be trusted
+    renderOutlook(mixed ? null : nowcast, t0, nowInfo.wet);
 
     /* ---- PICKER (not on the minute tick, so an open dropdown isn't reset) ---- */
     if (pickers) {
