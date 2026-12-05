@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>מזג אוויר</title>
-  <meta name="app-version" content="1.4" />
+  <meta name="app-version" content="1.6" />
 
   <!-- ===================== SETTINGS ===================== -->
   <!-- Paste your Cloudflare Worker URL here (no trailing slash).
@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 
   <style>
-*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.visible{visibility:visible}.fixed{position:fixed}.inset-0{inset:0}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:.25rem;margin-bottom:.25rem}.-mr-2{margin-right:-.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.max-h-\[82vh\]{max-height:82vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.border{border-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-sky-100{--tw-border-opacity:1;border-color:rgb(224 242 254/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-50\/80{background-color:rgba(240,249,255,.8)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-100\/80{background-color:rgba(241,245,249,.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/35{background-color:rgba(15,23,42,.35)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-1{padding-bottom:.25rem}.pb-10{padding-bottom:2.5rem}.pr-0\.5{padding-right:.125rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-12{padding-top:3rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-7xl{font-size:4.5rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.backdrop-blur-sm,.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.placeholder\:text-slate-400::-moz-placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.placeholder\:text-slate-400::placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-white\/60:hover{background-color:hsla(0,0%,100%,.6)}.hover\:text-sky-600:hover{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-sky-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(56 189 248/var(--tw-ring-opacity,1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-sky-100:active{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.active\:bg-white\/80:active{background-color:hsla(0,0%,100%,.8)}
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.visible{visibility:visible}.fixed{position:fixed}.inset-0{inset:0}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:.25rem;margin-bottom:.25rem}.-mr-2{margin-right:-.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-24{height:6rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.max-h-\[82vh\]{max-height:82vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.gap-y-1{row-gap:.25rem}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.border{border-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-sky-100{--tw-border-opacity:1;border-color:rgb(224 242 254/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-50\/80{background-color:rgba(240,249,255,.8)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-100\/80{background-color:rgba(241,245,249,.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/35{background-color:rgba(15,23,42,.35)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-1{padding-bottom:.25rem}.pb-10{padding-bottom:2.5rem}.pr-0\.5{padding-right:.125rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-12{padding-top:3rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-7xl{font-size:4.5rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.backdrop-blur-sm,.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.placeholder\:text-slate-400::-moz-placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.placeholder\:text-slate-400::placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-white\/60:hover{background-color:hsla(0,0%,100%,.6)}.hover\:text-sky-600:hover{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-sky-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(56 189 248/var(--tw-ring-opacity,1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-sky-100:active{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.active\:bg-white\/80:active{background-color:hsla(0,0%,100%,.8)}
 
     body {
       padding-top: env(safe-area-inset-top);
@@ -43,6 +43,15 @@
     }
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .animate-spin-fast { animation: spinSlow 0.8s linear infinite; }
+
+    /* ===== Precipitation levels: graph bars, legend and the level marker ===== */
+    .pg .lv1 { fill: #bae6fd; } .pg .lv2 { fill: #7dd3fc; } .pg .lv3 { fill: #38bdf8; }
+    .pg .lv4 { fill: #2563eb; } .pg .lv5 { fill: #7c3aed; } .pg .lv6 { fill: #c026d3; }
+    .pg .sn1 { fill: #cbd5e1; } .pg .sn2 { fill: #94a3b8; } .pg .sn3 { fill: #64748b; }
+    .pg .unk { fill: #a1a1aa; } .pg .off { fill: #e2e8f0; }
+    .pg .gl { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+    .pg .tk { stroke: #e2e8f0; stroke-width: 1; }
+    .pg .nd { fill: #cbd5e1; }
 
     /* ===== Dark mode: follows the phone (incl. "sunset to sunrise" schedule), switches live ===== */
     :root { color-scheme: light dark; }
@@ -84,6 +93,10 @@
       .bg-slate-900\/35 { background-color: rgba(0, 0, 0, 0.55); }
       .placeholder\:text-slate-400::placeholder { color: #64748B; }
       select option { background: #0F172A; color: #F1F5F9; }
+      .pg .lv1 { fill: #7dd3fc99; } .pg .lv2 { fill: #7dd3fc; } .pg .lv3 { fill: #38bdf8; }
+      .pg .lv4 { fill: #3b82f6; } .pg .lv5 { fill: #a78bfa; } .pg .lv6 { fill: #e879f9; }
+      .pg .sn1 { fill: #e2e8f0aa; } .pg .sn2 { fill: #e2e8f0; } .pg .sn3 { fill: #ffffff; }
+      .pg .off { fill: #334155; } .pg .gl { stroke: #475569; } .pg .tk { stroke: #334155; } .pg .nd { fill: #475569; }
     }
   </style>
 </head>
@@ -135,6 +148,7 @@
         <span id="nowEmoji" class="text-5xl leading-none" aria-hidden="true">⏳</span>
         <h1 id="nowCondition" class="text-3xl font-extrabold text-slate-900 leading-tight">טוען...</h1>
       </div>
+      <div id="nowLevel" class="hidden pg" aria-hidden="true"></div>
       <div id="nowTemp" class="text-7xl font-bold tracking-tight text-slate-950 leading-none my-1" dir="ltr">--°</div>
       <div class="flex items-center justify-center gap-2 bg-slate-100/80 rounded-2xl px-4 py-2.5 text-lg font-semibold text-slate-700">
         <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -154,6 +168,8 @@
       </div>
 
       <div id="rainOutlook" class="hidden rounded-2xl bg-sky-50/80 border border-sky-100 px-4 py-3 text-lg font-bold text-sky-900"></div>
+
+      <div id="precipGraph" class="hidden pg flex flex-col gap-1.5"></div>
 
       <div id="minuteRows" class="flex flex-col divide-y divide-slate-100"></div>
     </section>
@@ -215,7 +231,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.4';   // bump with every release
+  const APP_VERSION = '1.6';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -253,7 +269,7 @@
   ['cityName','updatedTime','statusBanner','nowEmoji','nowCondition','nowTemp','nowWind','nowSource',
    'minutesSource','rainOutlook','minuteRows','daySelect','hourSelect','pickedEmoji','pickedCondition',
    'pickedTemp','pickedWind','pickedProb','gpsBtn','refreshBtn','refreshIcon','openSearchBtn','closeSearchBtn',
-   'searchOverlay','citySearchInput','searchResults','creditRainbow','creditRadar','versionLine'].forEach((id) => { el[id] = $(id); });
+   'searchOverlay','citySearchInput','searchResults','creditRainbow','creditRadar','versionLine','nowLevel','precipGraph'].forEach((id) => { el[id] = $(id); });
 
   /* =====================================================================
    * 2. Small helpers
@@ -302,10 +318,49 @@
   const PRECIP_CODES = [51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99];
   const SNOW_CODES = [71,73,75,77,85,86];
 
+  /** Words for each kind of precipitation, so snow is never called rain */
+  const PRECIP = {
+    rain:  { noun: 'גשם', heavy: 'גשם חזק', falling: 'יורד גשם', stopped: 'הגשם נפסק', stops: 'הגשם צפוי להיפסק', goesOn: 'הגשם צפוי להימשך', emoji: '🌧️' },
+    snow:  { noun: 'שלג', heavy: 'שלג כבד', falling: 'יורד שלג', stopped: 'השלג נפסק', stops: 'השלג צפוי להיפסק', goesOn: 'השלג צפוי להימשך', emoji: '❄️' },
+    sleet: { noun: 'גשם מעורב בשלג', heavy: 'גשם מעורב בשלג', falling: 'יורדים משקעים', stopped: 'המשקעים נפסקו', stops: 'המשקעים צפויים להיפסק', goesOn: 'המשקעים צפויים להימשך', emoji: '🌨️' },
+    hail:  { noun: 'ברד', heavy: 'ברד', falling: 'יורד ברד', stopped: 'הברד נפסק', stops: 'הברד צפוי להיפסק', goesOn: 'הברד צפוי להימשך', emoji: '⛈️' }
+  };
+  const pw = (kind) => PRECIP[kind] || PRECIP.rain;
+  /** Map a nowcast type to a kind */
+  const kindOf = (type) => (type === 'snow' || type === 'sleet' || type === 'hail' ? type : type ? 'rain' : null);
+
+  /* ---- Intensity levels (mm/h, standard meteorological steps) ---- */
+  const LEVELS = {
+    rain: { steps: [0.1, 0.5, 2.5, 10, 30, 50], names: ['טפטוף', 'גשם קל', 'גשם בינוני', 'גשם חזק', 'גשם עז', 'שטף גשם'] },
+    snow: { steps: [0.1, 1, 4], names: ['שלג קל', 'שלג בינוני', 'שלג כבד'] }
+  };
+  const HAIL_MMH = 100;   // ≈ 55 dBZ on radar: hail is likely in a shower this strong
+  const scaleOf = (kind) => (kind === 'snow' ? LEVELS.snow : LEVELS.rain);
+  /** 0 = nothing, then 1..6 for rain (1..3 for snow) */
+  function levelOf(rate, kind = 'rain') {
+    const st = scaleOf(kind).steps;
+    let lv = 0;
+    for (const x of st) if (isNum(rate) && rate >= x) lv++;
+    return lv;
+  }
+  function levelName(rate, kind = 'rain') {
+    const sc = scaleOf(kind), lv = Math.max(1, levelOf(rate, kind));
+    if (kind !== 'snow' && rate >= HAIL_MMH) return 'שטף גשם, ייתכן ברד';
+    return sc.names[lv - 1];
+  }
+  /** Smooth position on the scale, 0..1, for bar heights */
+  function levelPos(rate, kind = 'rain') {
+    const st = scaleOf(kind).steps, lv = levelOf(rate, kind);
+    if (!lv) return 0;
+    const lo = st[lv - 1], hi = st[lv] || lo * 2;
+    const frac = Math.min(1, Math.max(0, Math.log(rate / lo) / Math.log(hi / lo)));
+    return (lv - 1 + frac) / st.length + 1 / st.length * 0.15;
+  }
+
   function rainWords(rate, isDay = 1) {
-    if (rate < 2.5) return { label: 'גשם קל', emoji: isDay ? '🌦️' : '🌧️' };
-    if (rate < 7.6) return { label: 'יורד גשם', emoji: '🌧️' };
-    return { label: 'גשם חזק', emoji: '🌧️' };
+    const lv = Math.max(1, levelOf(rate, 'rain'));
+    const emoji = rate >= HAIL_MMH || lv >= 6 ? '⛈️' : lv <= 2 ? (isDay ? '🌦️' : '🌧️') : '🌧️';
+    return { label: levelName(rate, 'rain'), emoji, level: lv };
   }
 
   function dryWords(code, isDay) {
@@ -329,12 +384,17 @@
 
     if (!wet) return { ...dryWords(code, isDay), wet: false };
 
-    if (type === 'hail' || [96, 99].includes(code)) return { label: 'ברד וסופות רעמים', emoji: '⛈️', wet: true };
-    if (type === 'snow' || (!type && SNOW_CODES.includes(code))) return { label: 'יורד שלג', emoji: '❄️', wet: true };
-    if (type === 'sleet') return { label: 'גשם מעורב בשלג', emoji: '🌨️', wet: true };
-    if (code === 95) return { label: 'גשם וסופות רעמים', emoji: '⛈️', wet: true };
-    const effective = rate >= RAIN_MMH ? rate : ([65, 82].includes(code) ? 8 : [51, 53, 55, 56, 57].includes(code) ? 0.5 : 3);
-    return { ...rainWords(effective, isDay), wet: true };
+    if (type === 'hail' || [96, 99].includes(code)) return { label: 'ברד וסופות רעמים', emoji: '⛈️', wet: true, kind: 'hail' };
+    if (type === 'snow' || (!type && SNOW_CODES.includes(code))) {
+      const r = rate >= RAIN_MMH ? rate : ([75, 86].includes(code) ? 5 : [73].includes(code) ? 2 : 0.5);
+      return { label: levelName(r, 'snow'), emoji: '❄️', wet: true, kind: 'snow', level: Math.max(1, levelOf(r, 'snow')), rate: r };
+    }
+    if (type === 'sleet') return { label: 'גשם מעורב בשלג', emoji: '🌨️', wet: true, kind: 'sleet' };
+    if (code === 95) return { label: 'גשם וסופות רעמים', emoji: '⛈️', wet: true, kind: 'rain' };
+    // model only (no rate): the weather code says how strong
+    const effective = rate >= RAIN_MMH ? rate
+      : [65, 67, 82].includes(code) ? 12 : [63, 81].includes(code) ? 4 : [61, 66, 80].includes(code) ? 1 : [51, 53, 55, 56, 57].includes(code) ? 0.3 : 3;
+    return { ...rainWords(effective, isDay), wet: true, kind: 'rain', rate: effective };
   }
 
   /* =====================================================================
@@ -432,7 +492,8 @@
     return { wet: false, rate: 0 };
   }
 
-  function renderRadarOutlook(radar, t0) {
+  function renderRadarOutlook(radar, t0, kind = 'rain') {
+    const P = pw(kind);
     let text;
     const near = radar.nearestRain;
     const series = Array.isArray(radar.minutes) && radar.minutes.length ? radar.minutes.filter((r) => r.t + 60 > t0) : null;
@@ -445,7 +506,10 @@
       ? `${minsTo(a)} עד ${minsTo(b)} דק׳` : `כ\u2011${minsTo(a || b)} דק׳`;
 
     if (now.wet) {
-      text = `🌧️ יורד ${rainWords(Math.max(now.rate, 0.3)).label === 'גשם חזק' ? 'גשם חזק' : 'גשם'} באזורך`;
+      const r = Math.max(now.rate || 0, 0.3);
+      text = kind === 'snow' ? `${P.emoji} ${levelName(r, 'snow')} באזורך`
+        : kind === 'rain' ? `${rainWords(r).emoji} ${levelName(r, 'rain')} באזורך`
+        : `${P.emoji} ${P.falling} באזורך`;
       if (series) {
         const hasProb = ahead.some((r) => isNum(r.prob));
         // likely stop: chance falls under 50%; surely stopped: under 30% (both staying down for 3 minutes)
@@ -453,12 +517,12 @@
         const a = stays(hasProb ? (r) => r.prob < 0.5 : (r) => r.rate === 0);
         const b = hasProb ? stays((r) => r.prob < 0.3) : null;
         const coversMin = (series[series.length - 1].t - t0) / 60;
-        if (a) text += ` · צפוי להיפסק בעוד ${span(a, b)}`;
-        else if (coversMin >= 30) text += ' · צפוי להימשך';
+        if (a) text += ` · ${kind === 'sleet' ? 'צפויים' : 'צפוי'} להיפסק בעוד ${span(a, b)}`;
+        else if (coversMin >= 30) text += ` · ${kind === 'sleet' ? 'צפויים' : 'צפוי'} להימשך`;
       }
     } else if (near && near.km <= RADAR_NEAR_KM) {
       const km = near.km < 2 ? near.km.toFixed(1) : Math.round(near.km);
-      text = `🌧️ גשם במרחק ${km} ק״מ ${DIR_HE[near.direction] || ''}`.trim();
+      text = `${P.emoji} ${P.noun} במרחק ${km} ק״מ ${DIR_HE[near.direction] || ''}`.trim();
       const hasProb = ahead.some((r) => isNum(r.prob));
       const mid = firstWhere(hasProb ? (r) => r.prob >= 0.5 : (r) => r.rate > 0);
       const early = hasProb ? firstWhere((r) => r.prob >= 0.3) : null;
@@ -469,7 +533,7 @@
       else if (radar.trend?.approaching && isNum(radar.trend.etaMin) && radar.trend.etaMin <= 60) text += ` · צפוי להגיע בעוד כ\u2011${Math.max(1, radar.trend.etaMin)} דק׳`;
       else if (radar.trend) text += ' · לא מתקרב';
     } else {
-      text = `☂️ אין גשם ב-${RADAR_NEAR_KM} ק״מ הקרובים`;
+      text = `☂️ אין ${kind === 'snow' ? 'שלג' : 'משקעים'} ב-${RADAR_NEAR_KM} ק״מ הקרובים`;
     }
     el.rainOutlook.textContent = text;
     el.rainOutlook.classList.remove('hidden');
@@ -569,10 +633,12 @@
       const modelNow = describe({ rate: isNum(cur.precipitation) ? cur.precipitation * 4 : 0, code: cur.weather_code ?? 0, isDay, trustCode: true });
       if (modelNow.wet) { nowInfo = modelNow; mixed = true; }
     }
+    // radar rain on a freezing day is snow
+    const coldKind = (model.slotAt(t0)?.snow || (isNum(cur.temperature_2m) && cur.temperature_2m <= 0.5)) ? 'snow' : null;
     const rNow = useRadar ? radarNow(radar, t0) : null;
     if (useRadar) {
       if (rNow.wet) {
-        nowInfo = describe({ rate: Math.max(rNow.rate || 0, 0.3), type: nowType, code: cur.weather_code ?? 0, isDay });
+        nowInfo = describe({ rate: Math.max(rNow.rate || 0, 0.3), type: nowType || coldKind, code: cur.weather_code ?? 0, isDay });
         mixed = false;
       } else if (radar.trustDry && nowInfo.wet) {
         nowInfo = describe({ rate: 0, code: cur.weather_code ?? 0, isDay });   // radar sees no rain here
@@ -581,7 +647,7 @@
     }
     if (radarOverRainbow) {
       const rn = radarNow(radar, t0);
-      nowInfo = describe({ rate: Math.max(rn.rate || 0, 0.3), code: cur.weather_code ?? 0, isDay });
+      nowInfo = describe({ rate: Math.max(rn.rate || 0, 0.3), type: coldKind, code: cur.weather_code ?? 0, isDay });
     }
     const baseTemp = cur.temperature_2m;
     const nowWind = cur.wind_speed_10m;
@@ -591,9 +657,14 @@
     el.nowTemp.textContent = isNum(baseTemp) ? `${Math.round(baseTemp)}°` : '--°';
     el.nowWind.textContent = isNum(nowWind) ? `${Math.round(nowWind)} קמ״ש` : '-- קמ״ש';
     el.nowSource.textContent = useRadar || radarOverRainbow
-      ? `טמפ׳ ורוח: Open-Meteo · גשם: מכ״ם ${fmtTime(radar.time)}`
+      ? `טמפ׳ ורוח: Open-Meteo · משקעים: מכ״ם ${fmtTime(radar.time)}`
       : !nowcast || mixed ? 'לפי מודל Open-Meteo'
-      : `טמפ׳ ורוח: Open-Meteo · גשם: ${nowcast.source === 'accuweather' ? 'AccuWeather' : 'מכ״ם'}`;
+      : `טמפ׳ ורוח: Open-Meteo · משקעים: ${nowcast.source === 'accuweather' ? 'AccuWeather' : 'מכ״ם'}`;
+
+    // The radar can't tell rain from snow: use what we know now, else the model's snow signal or the cold
+    const slotNow = model.slotAt(t0);
+    const radarKind = nowInfo.wet && nowInfo.kind ? nowInfo.kind
+      : (slotNow && slotNow.snow) || (isNum(baseTemp) && baseTemp <= 0.5) ? 'snow' : 'rain';
 
     /* ---- NEXT MINUTES ---- */
     const modelNowTemp = model.tempAt(t0);
@@ -618,22 +689,22 @@
 
       if (useRadar) {
         const rw = radarWetIn(radar, n, t0);
-        if (rw.wet) info = describe({ rate: rw.rate, code: slot.code, isDay });
-        else if (rw.maybe) info = { label: `ייתכן גשם ${Math.round(rw.prob * 100)}%`, emoji: isDay ? '🌦️' : '🌧️', wet: false, maybe: true };
+        if (rw.wet) info = describe({ rate: rw.rate, type: radarKind === 'rain' ? null : radarKind, code: slot.code, isDay });
+        else if (rw.maybe) info = { label: `ייתכן ${pw(radarKind).noun} ${Math.round(rw.prob * 100)}%`, emoji: radarKind === 'rain' ? (isDay ? '🌦️' : '🌧️') : pw(radarKind).emoji, wet: false, maybe: true };
         else if (radar.trustDry) info = describe({ rate: 0, code: slot.code, isDay });
       }
 
       if (radarOverRainbow && !info.wet) {
         const rw = radarWetIn(radar, n, t0);
-        if (rw.wet) info = describe({ rate: rw.rate, code: slot.code, isDay });
-        else if (rw.maybe) info = { label: `ייתכן גשם ${Math.round(rw.prob * 100)}%`, emoji: isDay ? '🌦️' : '🌧️', wet: false, maybe: true };
+        if (rw.wet) info = describe({ rate: rw.rate, type: radarKind === 'rain' ? null : radarKind, code: slot.code, isDay });
+        else if (rw.maybe) info = { label: `ייתכן ${pw(radarKind).noun} ${Math.round(rw.prob * 100)}%`, emoji: radarKind === 'rain' ? (isDay ? '🌦️' : '🌧️') : pw(radarKind).emoji, wet: false, maybe: true };
       }
 
       // Transitions read better than a bare state
       let { label, emoji } = info;
       if (!info.maybe) {
-        if (!nowInfo.wet && info.wet) label = 'צפוי ' + (info.label === 'יורד גשם' ? 'גשם' : info.label.replace('יורד ', ''));
-        else if (nowInfo.wet && !info.wet) { label = 'הגשם נפסק'; emoji = isDay ? '⛅' : '☁️'; }
+        if (!nowInfo.wet && info.wet) label = 'צפוי ' + info.label.replace('יורד ', '');
+        else if (nowInfo.wet && !info.wet) { label = pw(nowInfo.kind).stopped; emoji = isDay ? '⛅' : '☁️'; }
       }
 
       const mt = model.tempAt(t);
@@ -646,18 +717,53 @@
       el.minutesSource.textContent = (radar.trustDry ? `לפי מכ״ם ${fmtTime(radar.time)}`
         : nowcast?.source === 'accuweather' ? 'AccuWeather + מכ״ם' : 'מכ״ם + מודל') +
         (radar.skill?.level ? ` · אמינות ${RELIABILITY_HE[radar.skill.level]}` : '');
-      renderRadarOutlook(radar, t0);
+      renderRadarOutlook(radar, t0, radarKind);
     } else if (radarOverRainbow) {
       el.minutesSource.textContent = `Rainbow + מכ״ם ${fmtTime(radar.time)}` +
         (radar.skill?.level ? ` · אמינות ${RELIABILITY_HE[radar.skill.level]}` : '');
-      renderRadarOutlook(radar, t0);   // "raining in your area · expected to stop in …" from the radar
+      renderRadarOutlook(radar, t0, radarKind);   // "raining in your area · expected to stop in …" from the radar
     } else {
       const ncName = nowcast?.source === 'accuweather' ? 'AccuWeather' : 'מכ״ם';
       el.minutesSource.textContent = mixed ? `${ncName} + מודל`
         : nowcast && !usedModelForMinutes ? (nowcast.source === 'accuweather' ? 'לפי AccuWeather' : 'לפי מכ״ם גשם') : 'הערכה לפי מודל';
       // When the sources disagree, the radar-style "rain starts / stops in X min" line can't be trusted
-      renderOutlook(mixed ? null : nowcast, t0, nowInfo.wet);
+      renderOutlook(mixed ? null : nowcast, t0, nowInfo.wet, nowInfo.kind);
     }
+
+    /* ---- NEXT HOUR: one value per minute, by the same priorities as the cards ---- */
+    function precipAt(t) {
+      const slot = model.slotAt(t) || { rate: 0, code: cur.weather_code ?? 0, snow: false };
+      const modelKind = slot.snow || SNOW_CODES.includes(slot.code) ? 'snow' : 'rain';
+      let p = { t, rate: 0, kind: null, prob: 1, unknown: false, nodata: false };
+      const nc = nowcastAt(nowcast, t);
+      if (nc) {
+        p.rate = nc.rate || 0;
+        p.kind = kindOf(nc.type) || modelKind;
+        if (nowcast.source === 'accuweather' && p.rate > 0) p.unknown = true;   // AccuWeather gives no intensity
+        if (p.rate < RAIN_MMH && !trustDry && slot.rate >= RAIN_MMH) p = { ...p, rate: slot.rate, kind: modelKind, unknown: false };
+      } else {
+        p.rate = slot.rate || 0;
+        p.kind = modelKind;
+      }
+      if (useRadar || radarOverRainbow) {
+        const row = radarRowAt(radar, t);
+        if (row) {
+          const wet = rowWet(row);
+          if (wet && (useRadar || p.rate < RAIN_MMH)) p = { t, rate: Math.max(row.rate || 0, 0.3), kind: radarKind, prob: isNum(row.prob) ? row.prob : 1, unknown: false, nodata: false };
+          else if (useRadar && !wet && isNum(row.prob) && row.prob >= 0.25) p = { t, rate: Math.max(row.rate || 0, 0.3), kind: radarKind, prob: row.prob, unknown: false, nodata: false };
+          else if (useRadar && radar.trustDry) p = { t, rate: 0, kind: null, prob: 1, unknown: false, nodata: false };
+        } else if (useRadar && radar.trustDry) {
+          p = { t, rate: 0, kind: null, prob: 1, unknown: false, nodata: true };   // past the radar's reach
+        }
+      }
+      if (p.rate < RAIN_MMH) p.kind = null;
+      return p;
+    }
+    const hour = [];
+    for (let m = 0; m <= 60; m++) hour.push(precipAt(t0 + m * 60));
+    renderHourGraph(hour);
+    appendTrend(hour, nowInfo);
+    renderNowLevel(nowInfo);
 
     /* ---- PICKER (not on the minute tick, so an open dropdown isn't reset) ---- */
     if (pickers) {
@@ -666,6 +772,86 @@
     } else if (!userPickedTime && document.activeElement !== el.daySelect && document.activeElement !== el.hourSelect) {
       if (applyDefaultPick(om.hourly, model, t0)) renderPickedTime();
     }
+  }
+
+  /** Level marker under the now card: ●●●○○○ */
+  function renderNowLevel(info) {
+    const box = el.nowLevel;
+    if (!info.wet || (info.kind !== 'rain' && info.kind !== 'snow')) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    const n = scaleOf(info.kind).steps.length;
+    const lv = Math.min(n, info.level || Math.max(1, levelOf(info.rate || 0.3, info.kind)));
+    const cls = info.kind === 'snow' ? 'sn' : 'lv';
+    let dots = '';
+    for (let i = 1; i <= n; i++) dots += `<circle cx="${8 + (i - 1) * 16}" cy="8" r="5.5" class="${i <= lv ? cls + i : 'off'}"/>`;
+    box.innerHTML = `<svg width="${n * 16}" height="16" viewBox="0 0 ${n * 16} 16" aria-hidden="true">${dots}</svg>`;
+    box.title = `רמה ${lv} מתוך ${n}`;
+    box.classList.remove('hidden');
+  }
+
+  /** "· מתחזק לגשם חזק בעוד 6 דק׳" / "· נחלש לטפטוף בעוד 10 דק׳" */
+  function appendTrend(hour, nowInfo) {
+    if (!nowInfo.wet || el.rainOutlook.classList.contains('hidden')) return;
+    const h0 = hour[0];
+    if (!h0 || h0.unknown || !h0.kind || (h0.kind !== 'rain' && h0.kind !== 'snow')) return;
+    const kind = h0.kind, cur = levelOf(h0.rate, kind);
+    if (!cur) return;
+    for (let m = 1; m <= 30 && m + 2 < hour.length; m++) {
+      const lv = (x) => (x.nodata || x.kind !== kind ? 0 : levelOf(x.rate, kind));
+      const a = lv(hour[m]);
+      if (!a) break;                                  // it stops first: the line already says when
+      if (a !== cur && lv(hour[m + 1]) === a && lv(hour[m + 2]) === a) {
+        const name = levelName(hour[m].rate, kind);
+        const trend = `${a > cur ? 'מתחזק' : 'נחלש'} ל${name} בעוד ${m} דק׳`;
+        // keep events in time order: what's falling now → how it changes → when it stops
+        const parts = el.rainOutlook.textContent.split(' · ');
+        const nowPart = parts[0].includes('באזורך')
+          ? parts.shift()
+          : `${kind === 'snow' ? '❄️' : rainWords(h0.rate).emoji} ${levelName(h0.rate, kind)} עכשיו`;
+        const rest = parts.map((x) => x.replace(/^\S+\s(?=ה)/u, ''));   // drop the emoji of a "…צפוי להיפסק" part
+        el.rainOutlook.textContent = [nowPart, trend, ...rest].join(' · ');
+        return;
+      }
+    }
+  }
+
+  /** Bar per minute for the next hour, coloured and sized by level; fainter = less certain */
+  function renderHourGraph(hour) {
+    const box = el.precipGraph;
+    if (!hour.some((p) => p.rate >= RAIN_MMH)) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    const W = 610, H = 110, bw = W / hour.length;
+    let bars = '';
+    const used = new Map();
+    [2, 4].forEach((lv) => {                          // guide lines: light rain, heavy rain
+      const y = H - (lv / 6) * (H - 6);
+      bars += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" class="gl"/>`;
+    });
+    [15, 30, 45].forEach((m) => { bars += `<line x1="${m * bw}" x2="${m * bw}" y1="0" y2="${H}" class="tk"/>`; });
+    hour.forEach((p, i) => {
+      const x = i * bw + 0.6, w = Math.max(1, bw - 1.2);
+      if (p.nodata) { bars += `<rect x="${x}" y="${H - 2}" width="${w}" height="2" class="nd"/>`; return; }
+      if (p.rate < RAIN_MMH) return;
+      let cls, h, name;
+      if (p.unknown) { cls = 'unk'; h = (H - 6) * 0.3; name = 'משקעים, עוצמה לא ידועה'; }
+      else if (p.kind === 'snow') { const lv = levelOf(p.rate, 'snow'); cls = 'sn' + lv; h = (H - 6) * levelPos(p.rate, 'snow'); name = LEVELS.snow.names[lv - 1]; }
+      else { const lv = levelOf(p.rate, 'rain'); cls = 'lv' + lv; h = (H - 6) * levelPos(p.rate, 'rain'); name = LEVELS.rain.names[lv - 1]; }
+      h = Math.max(5, Math.min(H, h));
+      const op = (0.35 + 0.65 * Math.min(1, Math.max(0, p.prob))).toFixed(2);
+      bars += `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" rx="1.5" class="${cls}" fill-opacity="${op}"/>`;
+      used.set(cls, name);
+    });
+    const order = ['lv1', 'lv2', 'lv3', 'lv4', 'lv5', 'lv6', 'sn1', 'sn2', 'sn3', 'unk'];
+    const legend = order.filter((c) => used.has(c)).map((c) =>
+      `<span class="inline-flex items-center gap-1"><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" class="${c}"/></svg>${used.get(c)}</span>`).join('');
+    const faint = hour.some((p) => p.rate >= RAIN_MMH && p.prob < 0.7);
+    const nodata = hour.some((p) => p.nodata);
+    const wetMin = hour.filter((p) => p.rate >= RAIN_MMH).length;
+    box.innerHTML =
+      `<div class="text-xs font-semibold text-slate-500">השעה הקרובה</div>` +
+      `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-24" role="img" aria-label="משקעים ב-${wetMin} מתוך 60 הדקות הקרובות">${bars}</svg>` +
+      `<div class="flex justify-between text-xs text-slate-400" dir="ltr"><span>עכשיו</span><span>15</span><span>30</span><span>45</span><span>60 דק׳</span></div>` +
+      `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">${legend}` +
+      (faint ? '<span>· בהיר = פחות ודאי</span>' : '') + (nodata ? '<span>· פס אפור בתחתית = אין נתוני מכ״ם</span>' : '') + `</div>`;
+    box.classList.remove('hidden');
   }
 
   function minuteRow(when, emoji, label, temp) {
@@ -696,7 +882,7 @@
   }
 
   /** "Rain starts in 7 min" / "Rain stops in 12 min" from the radar nowcast. */
-  function renderOutlook(nowcast, t0, wetNow) {
+  function renderOutlook(nowcast, t0, wetNow, kindNow) {
     if (!nowcast) { el.rainOutlook.classList.add('hidden'); return; }
     const ahead = nowcast.minutes.filter((r) => r.t + 60 > t0 && r.t <= t0 + 60 * 60);
     if (!ahead.length) { el.rainOutlook.classList.add('hidden'); return; }
@@ -705,9 +891,17 @@
 
     if (!wetNow) {
       const first = ahead.find((r) => r.rate >= RAIN_MMH && r.t > t0);
-      text = first
-        ? `🌧️ ${rainWords(first.rate).label === 'גשם חזק' ? 'גשם חזק' : 'גשם'} צפוי להתחיל בעוד ${mins(first)} דק׳`
-        : '☂️ לא צפוי גשם בשעה הקרובה';
+      if (first) {
+        const k = kindOf(first.type) || kindNow || 'rain', P = pw(k);
+        // name the event by its strongest minute in its first quarter hour
+        const peak = Math.max(...ahead.filter((r) => r.t >= first.t && r.t < first.t + 15 * 60).map((r) => r.rate || 0));
+        const what = k === 'rain' || k === 'snow' ? levelName(peak, k) : P.noun;
+        const emoji = k === 'rain' ? rainWords(peak).emoji : P.emoji;
+        text = `${emoji} ${what} צפוי להתחיל בעוד ${mins(first)} דק׳`;
+      } else {
+        const anySnow = ahead.some((r) => r.type === 'snow');
+        text = anySnow ? '☂️ לא צפוי שלג בשעה הקרובה' : '☂️ לא צפוי גשם בשעה הקרובה';
+      }
     } else {
       // stop = first point followed by at least 3 dry minutes
       let stop = null;
@@ -715,7 +909,9 @@
         if (ahead[i].t <= t0) continue;
         if (ahead.slice(i, i + 3).length === 3 && ahead.slice(i, i + 3).every((r) => r.rate < RAIN_MMH)) { stop = ahead[i]; break; }
       }
-      text = stop ? `🌤️ הגשם צפוי להיפסק בעוד ${mins(stop)} דק׳` : '🌧️ הגשם צפוי להימשך בשעה הקרובה';
+      const nowRow = ahead.find((r) => t0 >= r.t && t0 < r.t + 60) || ahead[0];
+      const P = pw(kindOf(nowRow && nowRow.type) || kindNow || 'rain');
+      text = stop ? `🌤️ ${P.stops} בעוד ${mins(stop)} דק׳` : `${P.emoji} ${P.goesOn} בשעה הקרובה`;
     }
     el.rainOutlook.textContent = text;
     el.rainOutlook.classList.remove('hidden');
@@ -800,7 +996,7 @@
     el.pickedCondition.textContent = info.label;
     el.pickedTemp.textContent = isNum(temp) ? `${Math.round(temp)}°` : '--°';
     el.pickedWind.textContent = isNum(wind) ? `${Math.round(wind)} קמ״ש` : '-- קמ״ש';
-    el.pickedProb.textContent = isNum(prob) && prob > 0 ? ` · ${prob}% גשם` : '';
+    el.pickedProb.textContent = isNum(prob) && prob > 0 ? ` · ${prob}% ${info.kind === 'snow' || (h.snowfall?.[idx] || 0) > 0 ? 'שלג' : 'משקעים'}` : '';
   }
 
   /* =====================================================================
