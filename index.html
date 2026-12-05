@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>מזג אוויר</title>
-  <meta name="app-version" content="1.3" />
+  <meta name="app-version" content="1.4" />
 
   <!-- ===================== SETTINGS ===================== -->
   <!-- Paste your Cloudflare Worker URL here (no trailing slash).
@@ -215,7 +215,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.3';   // bump with every release
+  const APP_VERSION = '1.4';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -548,7 +548,10 @@
     // Outside Israel RainViewer may have no radar at all, so there it only counts when it does show rain nearby
     const radarSeesRain = !!radar && (radar.rainingHere || (radar.nearestRain && radar.nearestRain.km <= RADAR_NEAR_KM));
     const useRadar = !!radar && nowcast?.source !== 'rainbow' && (radar.trustDry || radarSeesRain);
-    el.creditRadar.classList.toggle('hidden', !useRadar);
+    // Rainbow can miss light rain that the radar sees right over us (New York, 5 Dec 2026):
+    // then the radar wins for "raining now" and for the minutes it still shows rain.
+    const radarOverRainbow = !!radar && nowcast?.source === 'rainbow' && !nowcastAt(nowcast, t0)?.rate && radarNow(radar, t0).wet;
+    el.creditRadar.classList.toggle('hidden', !useRadar && !radarOverRainbow);
     if (nowcast) el.creditRainbow.textContent = ' · ' + (nowcast.source === 'accuweather' ? 'AccuWeather' : 'Rainbow.ai');
 
     /* ---- NOW ---- */
@@ -576,6 +579,10 @@
         mixed = false;
       }
     }
+    if (radarOverRainbow) {
+      const rn = radarNow(radar, t0);
+      nowInfo = describe({ rate: Math.max(rn.rate || 0, 0.3), code: cur.weather_code ?? 0, isDay });
+    }
     const baseTemp = cur.temperature_2m;
     const nowWind = cur.wind_speed_10m;
 
@@ -583,7 +590,7 @@
     el.nowCondition.textContent = nowInfo.label;
     el.nowTemp.textContent = isNum(baseTemp) ? `${Math.round(baseTemp)}°` : '--°';
     el.nowWind.textContent = isNum(nowWind) ? `${Math.round(nowWind)} קמ״ש` : '-- קמ״ש';
-    el.nowSource.textContent = useRadar
+    el.nowSource.textContent = useRadar || radarOverRainbow
       ? `טמפ׳ ורוח: Open-Meteo · גשם: מכ״ם ${fmtTime(radar.time)}`
       : !nowcast || mixed ? 'לפי מודל Open-Meteo'
       : `טמפ׳ ורוח: Open-Meteo · גשם: ${nowcast.source === 'accuweather' ? 'AccuWeather' : 'מכ״ם'}`;
@@ -616,6 +623,12 @@
         else if (radar.trustDry) info = describe({ rate: 0, code: slot.code, isDay });
       }
 
+      if (radarOverRainbow && !info.wet) {
+        const rw = radarWetIn(radar, n, t0);
+        if (rw.wet) info = describe({ rate: rw.rate, code: slot.code, isDay });
+        else if (rw.maybe) info = { label: `ייתכן גשם ${Math.round(rw.prob * 100)}%`, emoji: isDay ? '🌦️' : '🌧️', wet: false, maybe: true };
+      }
+
       // Transitions read better than a bare state
       let { label, emoji } = info;
       if (!info.maybe) {
@@ -634,6 +647,10 @@
         : nowcast?.source === 'accuweather' ? 'AccuWeather + מכ״ם' : 'מכ״ם + מודל') +
         (radar.skill?.level ? ` · אמינות ${RELIABILITY_HE[radar.skill.level]}` : '');
       renderRadarOutlook(radar, t0);
+    } else if (radarOverRainbow) {
+      el.minutesSource.textContent = `Rainbow + מכ״ם ${fmtTime(radar.time)}` +
+        (radar.skill?.level ? ` · אמינות ${RELIABILITY_HE[radar.skill.level]}` : '');
+      renderRadarOutlook(radar, t0);   // "raining in your area · expected to stop in …" from the radar
     } else {
       const ncName = nowcast?.source === 'accuweather' ? 'AccuWeather' : 'מכ״ם';
       el.minutesSource.textContent = mixed ? `${ncName} + מודל`
