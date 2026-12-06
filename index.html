@@ -232,7 +232,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.11';   // bump with every release
+  const APP_VERSION = '1.12';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -534,15 +534,19 @@
         else if (coversMin >= 30) text += ` · ${kind === 'sleet' ? 'צפויים' : 'צפוי'} להימשך`;
       }
     } else if (near && near.km <= RADAR_NEAR_KM) {
-      const km = near.km < 2 ? near.km.toFixed(1) : Math.round(near.km);
-      text = `${P.emoji} ${P.noun} במרחק ${km} ק״מ ${DIR_HE[near.direction] || ''}`.trim();
+      // Distance is from the radar image (a few minutes old) on ~1 km pixels: under 2 km it means "right
+      // next to you", where a direction or "0.0 km" says nothing (Hod HaSharon, 6 Dec 2026 22:20)
+      const close = near.km < 2;
+      text = close
+        ? `${P.emoji} ${P.noun} ממש לידך (פחות מ\u20112 ק״מ)`
+        : `${P.emoji} ${P.noun} במרחק כ\u2011${Math.round(near.km)} ק״מ ${DIR_HE[near.direction] || ''}`.trim();
       const hasProb = ahead.some((r) => isNum(r.prob));
       const mid = firstWhere(hasProb ? (r) => r.prob >= 0.5 : (r) => r.rate > 0);
       const early = hasProb ? firstWhere((r) => r.prob >= 0.3) : null;
       const late = hasProb ? firstWhere((r) => r.prob >= 0.7) : null;
       if (mid && minsTo(mid) <= 60) text += ` · צפוי להגיע בעוד ${span(early || mid, late || mid)}`;
       else if (early && minsTo(early) <= 60) text += ` · ייתכן שיגיע בעוד כ\u2011${minsTo(early)} דק׳`;
-      else if (series) text += ' · לא בכיוונך';
+      else if (series) text += close ? ' · לא צפוי להגיע אליך' : ' · לא בכיוונך';
       else if (radar.trend?.approaching && isNum(radar.trend.etaMin) && radar.trend.etaMin <= 60) text += ` · צפוי להגיע בעוד כ\u2011${Math.max(1, radar.trend.etaMin)} דק׳`;
       else if (radar.trend) text += ' · לא מתקרב';
     } else {
