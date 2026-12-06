@@ -232,7 +232,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.10';   // bump with every release
+  const APP_VERSION = '1.11';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -500,6 +500,11 @@
     return { wet: false, rate: 0 };
   }
 
+  // The free radar tiles sometimes show false weak echoes (Hod HaSharon, 6 Dec 2026 evening: "light rain"
+  // on a dry evening). Radar-only rain below moderate is therefore worded as possible, not certain.
+  const RADAR_SURE_MMH = 2.5;
+  const maybeWord = (r, kind) => (kind === 'rain' && r < RADAR_SURE_MMH ? 'ייתכן ' : '');
+
   function renderRadarOutlook(radar, t0, kind = 'rain') {
     const P = pw(kind);
     let text;
@@ -516,7 +521,7 @@
     if (now.wet) {
       const r = Math.max(now.rate || 0, 0.3);
       text = kind === 'snow' ? `${P.emoji} ${levelName(r, 'snow')} באזורך`
-        : kind === 'rain' ? `${rainWords(r).emoji} ${levelName(r, 'rain')} באזורך`
+        : kind === 'rain' ? `${rainWords(r).emoji} ${maybeWord(r, 'rain')}${levelName(r, 'rain')} באזורך`
         : `${P.emoji} ${P.falling} באזורך`;
       if (series) {
         const hasProb = ahead.some((r) => isNum(r.prob));
@@ -656,6 +661,10 @@
     if (radarOverRainbow) {
       const rn = radarNow(radar, t0);
       nowInfo = describe({ rate: Math.max(rn.rate || 0, 0.3), type: coldKind, code: cur.weather_code ?? 0, isDay });
+    }
+    if ((useRadar && rNow.wet) || radarOverRainbow) {
+      const rr = Math.max((useRadar ? rNow.rate : radarNow(radar, t0).rate) || 0, 0.3);
+      if (nowInfo.kind === 'rain' && maybeWord(rr, 'rain')) nowInfo = { ...nowInfo, label: 'ייתכן ' + nowInfo.label };
     }
     const baseTemp = cur.temperature_2m;
     const nowWind = cur.wind_speed_10m;
