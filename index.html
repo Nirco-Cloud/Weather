@@ -232,7 +232,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.9';   // bump with every release
+  const APP_VERSION = '1.10';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -240,7 +240,7 @@
   const DEFAULT_LOCATION = { name: 'תל אביב', lat: 32.0853, lon: 34.7818, persist: false };
   const MINUTE_STEPS = [5, 10, 15];
   const RAIN_MMH = 0.1;          // below this = dry
-  const AUTO_REFRESH_MS = 10 * 60 * 1000;
+  const AUTO_REFRESH_MS = 5 * 60 * 1000;    // radar images come every 10 min; check twice as often
 
   const QUICK_CITIES = [
     { name: 'תל אביב', lat: 32.0853, lon: 34.7818 },
