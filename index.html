@@ -232,7 +232,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.7';   // bump with every release
+  const APP_VERSION = '1.9';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -472,8 +472,15 @@
 
   /** Rain over us right now: from the motion series when we have it (the frame is 5–15 min old), else the frame itself */
   function radarNow(radar, t0) {
-    const row = radarRowAt(radar, t0);
-    if (row) return { wet: rowWet(row), rate: row.rate, prob: row.prob };
+    // "Now" = the strongest rain over us in the next ~3 minutes: radar pixels are ~1 km and the motion
+    // estimate isn't exact, so a core 1–2 minutes away is really already here (Hod HaSharon, 6 Dec 2026)
+    const rows = [0, 1, 2].map((m) => radarRowAt(radar, t0 + m * 60)).filter(Boolean);
+    if (rows.length) {
+      const wet = rows.filter(rowWet);
+      if (!wet.length) return { wet: false, rate: rows[0].rate, prob: rows[0].prob };
+      const top = wet.reduce((a, b) => ((b.rate || 0) > (a.rate || 0) ? b : a), wet[0]);
+      return { wet: true, rate: top.rate, prob: top.prob };
+    }
     return { wet: !!radar.rainingHere, rate: radar.rateHereMmH || 0 };
   }
 
@@ -751,7 +758,7 @@
         if (row) {
           const wet = rowWet(row);
           if (wet && (useRadar || p.rate < RAIN_MMH)) p = { t, rate: Math.max(row.rate || 0, 0.3), kind: radarKind, prob: isNum(row.prob) ? row.prob : 1, unknown: false, nodata: false };
-          else if (useRadar && !wet && isNum(row.prob) && row.prob >= 0.25) p = { t, rate: Math.max(row.rate || 0, 0.3), kind: radarKind, prob: row.prob, unknown: false, nodata: false };
+          else if (useRadar && !wet && isNum(row.prob) && row.prob >= 0.25) p = { t, rate: Math.max(row.rate || 0, 0.3), kind: radarKind, prob: row.prob, unknown: false, nodata: false, maybe: true };
           else if (useRadar && radar.trustDry) p = { t, rate: 0, kind: null, prob: 1, unknown: false, nodata: false };
         } else if (useRadar && radar.trustDry) {
           p = { t, rate: 0, kind: null, prob: 1, unknown: false, nodata: true };   // past the radar's reach
@@ -762,6 +769,8 @@
     }
     const hour = [];
     for (let m = 0; m <= 60; m++) hour.push(precipAt(t0 + m * 60));
+    if (nowInfo.wet && isNum(nowInfo.rate) && (nowInfo.kind === 'rain' || nowInfo.kind === 'snow'))
+      hour[0] = { ...hour[0], rate: Math.max(nowInfo.rate, RAIN_MMH), kind: nowInfo.kind, prob: 1, unknown: false, nodata: false, maybe: false };
     renderHourGraph(hour);
     appendTrend(hour, nowInfo);
     renderNowLevel(nowInfo);
@@ -797,7 +806,7 @@
     const kind = h0.kind, cur = levelOf(h0.rate, kind);
     if (!cur) return;
     for (let m = 1; m <= 30 && m + 2 < hour.length; m++) {
-      const lv = (x) => (x.nodata || x.kind !== kind ? 0 : levelOf(x.rate, kind));
+      const lv = (x) => (x.nodata || x.maybe || x.kind !== kind ? 0 : levelOf(x.rate, kind));
       const a = lv(hour[m]);
       if (!a) break;                                  // it stops first: the line already says when
       if (a !== cur && lv(hour[m + 1]) === a && lv(hour[m + 2]) === a) {
@@ -823,28 +832,32 @@
     const SHORT = { 'גשם קל': 'קל', 'גשם בינוני': 'בינוני', 'גשם חזק': 'חזק', 'גשם עז': 'עז', 'שטף גשם': 'שטף' };
     let svg = '';
     const used = new Map();
-    let peak = null;
+    let peak = null, hasMaybe = false, drewNd = false;
     for (let i = 0; i < N; i++) {
       const slot = hour.slice(i * 5, i * 5 + 5);
       const x = i * (bw + gap), cx = x + bw / 2;
-      const wet = slot.filter((p) => !p.nodata && p.rate >= RAIN_MMH);
-      if (!wet.length) {
+      const any = slot.filter((p) => !p.nodata && p.rate >= RAIN_MMH);
+      if (!any.length) {
+        if (slot.every((p) => p.nodata)) drewNd = true;
         svg += slot.every((p) => p.nodata)
           ? `<rect x="${x + 4}" y="${H - 3}" width="${bw - 8}" height="3" rx="1.5" class="nd"/>`
           : `<circle cx="${cx}" cy="${H - 4}" r="3" class="off"/>`;
         continue;
       }
-      const top = wet.reduce((m, p) => (p.rate > m.rate ? p : m), wet[0]);
+      const sure = any.filter((p) => !p.maybe);
+      const maybe = sure.length * 2 < any.length;     // mostly "might rain" minutes
+      const wet = maybe ? any : sure;
+      const top = wet.reduce((m, p) => (p.rate > m.rate ? p : m), wet[0]);   // strongest minute of the slot
       let cls, pos, name;
       if (top.unknown) { cls = 'unk'; pos = 0.3; name = 'משקעים, עוצמה לא ידועה'; }
       else if (top.kind === 'snow') { const lv = levelOf(top.rate, 'snow'); cls = 'sn' + lv; pos = levelPos(top.rate, 'snow'); name = LEVELS.snow.names[lv - 1]; }
       else { const lv = levelOf(top.rate, 'rain'); cls = 'lv' + lv; pos = levelPos(top.rate, 'rain'); name = LEVELS.rain.names[lv - 1]; }
-      const h = Math.max(bw, Math.min(H - 16, 16 + pos * (H - 32)));
-      const prob = wet.reduce((s, p) => s + Math.min(1, Math.max(0, p.prob)), 0) / slot.length;
-      const op = (0.35 + 0.65 * prob).toFixed(2);
+      const h = maybe ? bw : Math.max(bw, Math.min(H - 16, 16 + pos * (H - 32)));
+      const prob = any.reduce((s, p) => s + Math.min(1, Math.max(0, p.prob)), 0) / slot.length;
+      const op = maybe ? '0.3' : (0.35 + 0.65 * prob).toFixed(2);
       svg += `<rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="${bw / 2}" class="${cls}" fill-opacity="${op}"><title>${name}</title></rect>`;
-      used.set(cls, name);
-      if (!top.unknown && (!peak || top.rate > peak.rate)) peak = { rate: top.rate, cx, y: H - h, name };
+      if (!maybe) used.set(cls, name); else hasMaybe = true;
+      if (!top.unknown && !maybe && (!peak || top.rate > peak.rate)) peak = { rate: top.rate, cx, y: H - h, name };
     }
     if (peak) svg += `<text x="${peak.cx}" y="${Math.max(10, peak.y - 5)}" text-anchor="middle" class="pl">${SHORT[peak.name] || peak.name}</text>`;
     const order = ['lv1', 'lv2', 'lv3', 'lv4', 'lv5', 'lv6', 'sn1', 'sn2', 'sn3', 'unk'];
@@ -858,7 +871,7 @@
       `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" dir="ltr" role="img" aria-label="משקעים ב-${wetMin} מתוך 60 הדקות הקרובות">${svg}</svg>` +
       `<div class="flex justify-between text-xs text-slate-400" dir="ltr"><span class="font-semibold text-slate-600">עכשיו</span><span>15</span><span>30</span><span>45</span><span>60 דק׳</span></div>` +
       `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">${legend}` +
-      (faint ? '<span>· שקוף = פחות ודאי</span>' : '') + (nodata ? '<span>· קו אפור = אין נתוני מכ״ם</span>' : '') + `</div>`;
+      (hasMaybe ? '<span>· עמודה נמוכה ושקופה = ייתכן</span>' : '') + (faint && !hasMaybe ? '<span>· שקוף = פחות ודאי</span>' : '') + (drewNd ? '<span>· קו אפור = אין נתוני מכ״ם</span>' : '') + `</div>`;
     box.classList.remove('hidden');
   }
 
