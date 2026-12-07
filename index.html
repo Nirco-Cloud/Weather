@@ -239,7 +239,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.17';   // bump with every release
+  const APP_VERSION = '1.19';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -1065,28 +1065,49 @@
     el.pickedWind.textContent = isNum(wind) ? `${Math.round(wind)} קמ״ש` : '-- קמ״ש';
     el.pickedProb.textContent = isNum(prob) && prob > 0 ? ` · ${prob}% ${info.kind === 'snow' || (h.snowfall?.[idx] || 0) > 0 ? 'שלג' : 'משקעים'}` : '';
 
-    // IMS 6-hour forecast for the nearest city (rain = mm in the 6 hours ending at `end`)
+    // IMS is the main forecast here whenever it covers the picked time (Israel, about a week ahead).
+    // Its 6-hour block gives the condition, icon and rain amount; Open-Meteo keeps the hour's temperature
+    // and wind, and its own condition for that hour moves to a small line underneath.
     const omWet = info.kind === 'rain' || info.kind === 'snow' || info.kind === 'sleet' || info.kind === 'hail';
-    let label = info.label, note = '', amount = 0;
     const city = imsCity();
     const hs = Date.parse(`${h.time[idx]}:00${utcOffsetStr(state.om.utc_offset_seconds)}`) / 1000;
-    const per = city && city.periods.find((p) => p.end - 21600 <= hs && hs < p.end);
-    if (per) {
-      const imsWet = (per.rain || 0) >= 0.1 || IMS_WET_CODES.has(per.code);
-      const imsMaybe = !imsWet && IMS_MAYBE_CODES.has(per.code);
-      // IMS sometimes says "light rain" with ~0 mm (Kfar Sava, Raanana, 7 Dec 2026): still one drop
-      amount = (per.rain || 0) >= 0.1 ? per.rain : imsWet ? 0.01 : 0;
-      // times kept together and left-to-right inside the Hebrew line
-      // IMS gives one forecast per 6-hour block: say so, so it isn't read as this hour's forecast
-      note = `השירות המטאורולוגי, בין \u2066${ilClock(per.end - 21600)}\u2069 ל\u2011\u2066${ilClock(per.end)}\u2069: ${IMS_CODE_HE[per.code] || 'אין נתון'}`;
-      if (omWet !== imsWet && !imsMaybe) note += ' · התחזיות חלוקות';
-      if (omWet && !imsWet) label = 'ייתכן ' + label;                  // the IMS doesn't expect it
+    const per = city && city.periods.find((p) => p.end - 21600 <= hs && hs < p.end && IMS_CODE_HE[p.code]);
+    el.pickedIms.textContent = '';
+    if (!per) {
+      // No IMS forecast (abroad, beyond its week, or IMS down): Open-Meteo alone, as before
+      el.pickedCondition.textContent = omWet && isNum(prob) && prob < 50 ? 'ייתכן ' + info.label : info.label;
+      el.pickedIms.classList.add('hidden');
+      return;
     }
-    if (omWet && !label.startsWith('ייתכן') && isNum(prob) && prob < 50 && !(per && ((per.rain || 0) >= 0.1 || IMS_WET_CODES.has(per.code)))) label = 'ייתכן ' + label;
-    el.pickedCondition.textContent = label;
-    el.pickedIms.textContent = note;
+    const imsWet = (per.rain || 0) >= 0.1 || IMS_WET_CODES.has(per.code);
+    const imsMaybe = !imsWet && IMS_MAYBE_CODES.has(per.code);
+    el.pickedEmoji.textContent = imsEmoji(per.code, h.is_day[idx]);
+    el.pickedCondition.textContent = IMS_CODE_HE[per.code];
+    el.pickedProb.textContent = '';
+    const line = (text, cls) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; el.pickedIms.appendChild(d); };
+    // times kept together and left-to-right inside the Hebrew line
+    line(`לפי השירות המטאורולוגי, לכל השעות בין \u2066${ilClock(per.end - 21600)}\u2069 ל\u2011\u2066${ilClock(per.end)}\u2069`, '');
+    // IMS sometimes says "light rain" with ~0 mm (Kfar Sava, Raanana, 7 Dec 2026): still one drop
+    const amount = (per.rain || 0) >= 0.1 ? per.rain : imsWet ? 0.01 : 0;
     if (amount) el.pickedIms.appendChild(rainDrops(amount));
-    el.pickedIms.classList.toggle('hidden', !note);
+    const probTxt = isNum(prob) && prob > 0 ? ` · ${prob}% ${info.kind === 'snow' || (h.snowfall?.[idx] || 0) > 0 ? 'שלג' : 'משקעים'}` : '';
+    const disagree = omWet !== imsWet && !imsMaybe ? ' · התחזיות לא מסכימות' : '';
+    line(`Open-Meteo לשעה \u2066${el.hourSelect.value}:00\u2069: ${info.label}${probTxt}${disagree}`, 'text-xs mt-2');
+    el.pickedIms.classList.remove('hidden');
+  }
+  function imsEmoji(code, isDay) {
+    const day = (d, n) => (isDay ? d : n);
+    if ([1020, 1030, 1510].includes(code)) return '⛈️';
+    if ([1040, 1050, 1060, 1070, 1520].includes(code)) return '❄️';
+    if (code === 1080) return '🌨️';
+    if ([1090, 1100, 1130, 1140].includes(code)) return '🌧️';
+    if ([1110, 1120, 1150, 1560].includes(code)) return day('🌦️', '🌧️');
+    if ([1010, 1160, 1170, 1180, 1190, 1570].includes(code)) return '🌫️';
+    if (code === 1260) return '💨';
+    if ([1200, 1230, 1540].includes(code)) return '☁️';
+    if ([1210, 1220, 1530].includes(code)) return day('⛅', '☁️');
+    if (code === 1240) return day('🌤️', '🌙');
+    return day('☀️', '🌙');
   }
   // Rain in a 6-hour block as 1-5 drops: <1 / 1-3 / 3-8 / 8-20 / >20 mm
   const RAIN_6H_STEPS = [1, 3, 8, 20];
