@@ -239,7 +239,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.16';   // bump with every release
+  const APP_VERSION = '1.17';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -1094,11 +1094,11 @@
   function rainDrops(mm) {
     const n = 1 + RAIN_6H_STEPS.filter((t) => mm >= t).length;
     const row = document.createElement('div');
-    row.className = 'drops flex items-center justify-between gap-3 mt-2';
+    row.className = 'drops flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-2';   // wraps under the label with large phone fonts
     const drop = (on) => `<svg width="20" height="25" viewBox="0 0 26 32" aria-hidden="true"><path class="${on ? 'on' : 'off'}" d="M13 2C13 2 3 14 3 21a10 10 0 0 0 20 0C23 14 13 2 13 2Z"/></svg>`;
     row.innerHTML = `<div class="flex flex-col"><span class="text-base font-bold text-sky-900 whitespace-nowrap">כמות גשם: ${RAIN_6H_NAMES[n - 1]}</span>` +
       `<span class="text-xs">${mm < 0.1 ? 'פחות מ\u20110.1' : mm.toFixed(1)} מ״מ ב\u20116 השעות</span></div>` +
-      `<div class="flex gap-1" role="img" aria-label="${n} טיפות מתוך 5">${[1, 2, 3, 4, 5].map((i) => drop(i <= n)).join('')}</div>`;
+      `<div class="flex gap-1 shrink-0" role="img" aria-label="${n} טיפות מתוך 5">${[1, 2, 3, 4, 5].map((i) => drop(i <= n)).join('')}</div>`;
     return row;
   }
   function utcOffsetStr(sec) {
