@@ -239,7 +239,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.19';   // bump with every release
+  const APP_VERSION = '1.20';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -1067,7 +1067,7 @@
 
     // IMS is the main forecast here whenever it covers the picked time (Israel, about a week ahead).
     // Its 6-hour block gives the condition, icon and rain amount; Open-Meteo keeps the hour's temperature
-    // and wind, and its own condition for that hour moves to a small line underneath.
+    // and wind only.
     const omWet = info.kind === 'rain' || info.kind === 'snow' || info.kind === 'sleet' || info.kind === 'hail';
     const city = imsCity();
     const hs = Date.parse(`${h.time[idx]}:00${utcOffsetStr(state.om.utc_offset_seconds)}`) / 1000;
@@ -1080,7 +1080,6 @@
       return;
     }
     const imsWet = (per.rain || 0) >= 0.1 || IMS_WET_CODES.has(per.code);
-    const imsMaybe = !imsWet && IMS_MAYBE_CODES.has(per.code);
     el.pickedEmoji.textContent = imsEmoji(per.code, h.is_day[idx]);
     el.pickedCondition.textContent = IMS_CODE_HE[per.code];
     el.pickedProb.textContent = '';
@@ -1090,9 +1089,7 @@
     // IMS sometimes says "light rain" with ~0 mm (Kfar Sava, Raanana, 7 Dec 2026): still one drop
     const amount = (per.rain || 0) >= 0.1 ? per.rain : imsWet ? 0.01 : 0;
     if (amount) el.pickedIms.appendChild(rainDrops(amount));
-    const probTxt = isNum(prob) && prob > 0 ? ` · ${prob}% ${info.kind === 'snow' || (h.snowfall?.[idx] || 0) > 0 ? 'שלג' : 'משקעים'}` : '';
-    const disagree = omWet !== imsWet && !imsMaybe ? ' · התחזיות לא מסכימות' : '';
-    line(`Open-Meteo לשעה \u2066${el.hourSelect.value}:00\u2069: ${info.label}${probTxt}${disagree}`, 'text-xs mt-2');
+    // IMS decides; Open-Meteo's own condition for the hour isn't shown when IMS covers it
     el.pickedIms.classList.remove('hidden');
   }
   function imsEmoji(code, isDay) {
