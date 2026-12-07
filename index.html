@@ -239,7 +239,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.15';   // bump with every release
+  const APP_VERSION = '1.16';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -1074,7 +1074,8 @@
     if (per) {
       const imsWet = (per.rain || 0) >= 0.1 || IMS_WET_CODES.has(per.code);
       const imsMaybe = !imsWet && IMS_MAYBE_CODES.has(per.code);
-      amount = (per.rain || 0) >= 0.1 ? per.rain : 0;
+      // IMS sometimes says "light rain" with ~0 mm (Kfar Sava, Raanana, 7 Dec 2026): still one drop
+      amount = (per.rain || 0) >= 0.1 ? per.rain : imsWet ? 0.01 : 0;
       // times kept together and left-to-right inside the Hebrew line
       // IMS gives one forecast per 6-hour block: say so, so it isn't read as this hour's forecast
       note = `השירות המטאורולוגי, בין \u2066${ilClock(per.end - 21600)}\u2069 ל\u2011\u2066${ilClock(per.end)}\u2069: ${IMS_CODE_HE[per.code] || 'אין נתון'}`;
@@ -1096,7 +1097,7 @@
     row.className = 'drops flex items-center justify-between gap-3 mt-2';
     const drop = (on) => `<svg width="20" height="25" viewBox="0 0 26 32" aria-hidden="true"><path class="${on ? 'on' : 'off'}" d="M13 2C13 2 3 14 3 21a10 10 0 0 0 20 0C23 14 13 2 13 2Z"/></svg>`;
     row.innerHTML = `<div class="flex flex-col"><span class="text-base font-bold text-sky-900 whitespace-nowrap">כמות גשם: ${RAIN_6H_NAMES[n - 1]}</span>` +
-      `<span class="text-xs">${mm.toFixed(1)} מ״מ ב\u20116 השעות</span></div>` +
+      `<span class="text-xs">${mm < 0.1 ? 'פחות מ\u20110.1' : mm.toFixed(1)} מ״מ ב\u20116 השעות</span></div>` +
       `<div class="flex gap-1" role="img" aria-label="${n} טיפות מתוך 5">${[1, 2, 3, 4, 5].map((i) => drop(i <= n)).join('')}</div>`;
     return row;
   }
