@@ -46,6 +46,7 @@
     .animate-spin-fast { animation: spinSlow 0.8s linear infinite; }
 
     /* ===== Precipitation levels: graph bars, legend and the level marker ===== */
+    .hour-on { background: #f0f9ff; }
     .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
     .drops .on { fill: #38bdf8; stroke: #0284c7; stroke-width: 2; } .drops .off { fill: none; stroke: #cbd5e1; stroke-width: 2; }
     .pg .lv1 { fill: #bae6fd; } .pg .lv2 { fill: #7dd3fc; } .pg .lv3 { fill: #38bdf8; }
@@ -96,6 +97,7 @@
       .bg-slate-900\/35 { background-color: rgba(0, 0, 0, 0.55); }
       .placeholder\:text-slate-400::placeholder { color: #64748B; }
       select option { background: #0F172A; color: #F1F5F9; }
+      .hour-on { background: #0c4a6e; } .hour-on span { color: #f8fafc !important; }
       .drops .off { stroke: #475569; } .drops .text-sky-900 { color: #bae6fd; }
       .pg .lv1 { fill: #7dd3fc99; } .pg .lv2 { fill: #7dd3fc; } .pg .lv3 { fill: #38bdf8; }
       .pg .lv4 { fill: #3b82f6; } .pg .lv5 { fill: #a78bfa; } .pg .lv6 { fill: #e879f9; }
@@ -248,7 +250,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.24';   // bump with every release
+  const APP_VERSION = '1.25';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -1094,7 +1096,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'snap-start shrink-0 w-14 rounded-2xl py-2 flex flex-col items-center gap-1 border ' +
-        (on ? 'border-sky-500 bg-sky-50 ring-1 ring-sky-500' : 'border-transparent');
+        (on ? 'hour-on border-sky-500 ring-1 ring-sky-500' : 'border-transparent');
       b.setAttribute('aria-pressed', on);
       b.dataset.hour = hh;
       const rain = look.wet ? '<span class="text-xs leading-none" aria-label="גשם">💧</span>'
