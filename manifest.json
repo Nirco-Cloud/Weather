@@ -1,15 +1,25 @@
 {
-  "name": "מזג אוויר",
-  "short_name": "מזג אוויר",
+  "name": "Weather · מזג אוויר",
+  "short_name": "Weather · מזג אוויר",
   "lang": "he",
-  "dir": "rtl",
+  "dir": "auto",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#E3F0FD",
   "theme_color": "#E8F2FC",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
