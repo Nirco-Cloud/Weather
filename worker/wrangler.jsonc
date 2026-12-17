@@ -4,7 +4,7 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "weather-proxy",
   "main": "worker.js",
-  "compatibility_date": "2026-11-01",
+  "compatibility_date": "2026-12-04",
   "workers_dev": true,
   "keep_vars": true,                         // keep ALLOWED_ORIGIN etc. set in the dashboard
   "triggers": { "crons": ["*/10 * * * *"] }, // radar vs IMS gauge log, every 10 minutes
