@@ -268,7 +268,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.29';   // bump with every release
+  const APP_VERSION = '1.30';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -377,7 +377,7 @@
       levelsShort: ['טפטוף', 'קל', 'בינוני', 'חזק', 'עז', 'שטף'],
       hailRisk: 'שטף גשם, ייתכן ברד',
       dry: { sunny: 'שמשי ויבש', clear: 'בהיר ויבש', mostlyClear: 'בהיר ברובו', partly: 'מעונן חלקית', fog: 'ערפל', cloudy: 'מעונן ויבש', dry: 'יבש' },
-      hailStorm: 'ברד וסופות רעמים', sleet: 'גשם מעורב בשלג', thunderRain: 'גשם וסופות רעמים',
+      hailStorm: 'ברד וסופות רעמים', heavyShowers: 'ממטרים, לעיתים חזקים', sleet: 'גשם מעורב בשלג', thunderRain: 'גשם וסופות רעמים',
       maybe: (label) => 'ייתכן ' + label,
       maybePct: (noun, p) => `ייתכן ${noun} ${p}%`,
       expected: (label) => 'צפוי ' + label.replace('יורד ', ''),
@@ -447,7 +447,7 @@
       levelsShort: ['Drizzle', 'Light', 'Moderate', 'Heavy', 'Very heavy', 'Downpour'],
       hailRisk: 'Downpour, possible hail',
       dry: { sunny: 'Sunny and dry', clear: 'Clear and dry', mostlyClear: 'Mostly clear', partly: 'Partly cloudy', fog: 'Fog', cloudy: 'Cloudy and dry', dry: 'Dry' },
-      hailStorm: 'Hail and thunderstorms', sleet: 'Sleet', thunderRain: 'Rain and thunderstorms',
+      hailStorm: 'Hail and thunderstorms', heavyShowers: 'Showers, at times heavy', sleet: 'Sleet', thunderRain: 'Rain and thunderstorms',
       maybe: (label) => 'Possible ' + lc(label),
       maybePct: (noun, p) => `Possible ${lc(noun)} (${p}%)`,
       expected: (label) => label + ' expected',
@@ -627,7 +627,10 @@
     // model only (no rate): the weather code says how strong
     const effective = rate >= RAIN_MMH ? rate
       : [65, 67, 82].includes(code) ? 12 : [63, 81].includes(code) ? 4 : [61, 66, 80].includes(code) ? 1 : [51, 53, 55, 56, 57].includes(code) ? 0.3 : 3;
-    return { ...rainWords(effective, isDay), wet: true, kind: 'rain', rate: effective };
+    const words = rainWords(effective, isDay);
+    // moderate/violent showers (81/82): an hour's average hides short heavy bursts -> say so instead of "light rain"
+    if ([81, 82].includes(code) && words.level <= 3) return { label: L.heavyShowers, emoji: '🌧️', wet: true, kind: 'rain', level: 4, rate: effective };
+    return { ...words, wet: true, kind: 'rain', rate: effective };
   }
 
   /* =====================================================================

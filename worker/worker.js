@@ -19,7 +19,7 @@
  *   QUOTA            KV namespace used only for the daily Rainbow call counter
  */
 
-const WORKER_VERSION = '2.1';   // shown at the bottom of the app
+const WORKER_VERSION = '2.2';   // shown at the bottom of the app
 const RAINBOW_BASE = 'https://api.rainbow.ai/nowcast/v1/precip';
 const ACCU_URL = 'https://dataservice.accuweather.com/forecasts/v1/minute';
 const NO_COVERAGE_TTL = 24 * 3600; // coverage doesn't change; don't ask again for a day
@@ -484,7 +484,7 @@ function frameStats(win, rPx, side, kmPerPx) {
     if (km > RV_RADIUS_KM) continue;
     totalPixels++;
     const d = win[(dy + rPx) * side + (dx + rPx)];
-    if (km <= 0.75) here = Math.max(here, d);   // your own ~1 km pixel only
+    if (km <= 1.1) here = Math.max(here, d);    // strongest within ~1 km: allows for the radar's blur and position error
     if (km <= 5) within5 = Math.max(within5, d);
     if (km <= 20) within20 = Math.max(within20, d);
     if (d >= RAIN_DBZ) {
@@ -644,7 +644,12 @@ function extrapolate(newG, motion, frameTime, maxMin = 60) {
       const d = win[y * side + x];
       if (d >= RAIN_DBZ) { wet++; sumRate += dbzToRate(d); }
     }
-    const centre = win[(r + oy) * side + (r + ox)];
+    let centre = 0;                                   // strongest pixel within ~1 km of the (moved) point
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (dx * dx + dy * dy > 1 || Math.hypot(dx, dy) * kmPerPx > 1.1) continue;
+      const x = r + ox + dx, y = r + oy + dy;
+      if (x >= 0 && y >= 0 && x < side && y < side) centre = Math.max(centre, win[y * side + x]);
+    }
     const prob = n ? wet / n : 0;
     let rate = centre >= RAIN_DBZ ? dbzToRate(centre) : 0;
     if (!rate && prob >= 0.5) rate = sumRate / n;   // dry point inside rain: circle average, no jump to full strength
