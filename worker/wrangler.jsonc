@@ -1,0 +1,16 @@
+{
+  // Weather proxy (Cloudflare Worker). Deployed automatically by Cloudflare Workers Builds on every push to main
+  // (root directory: worker). Secrets RAINBOW_KEY, ACCU_KEY, IMS_KEY stay in the Cloudflare dashboard, never here.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "weather-proxy",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "keep_vars": true,                         // keep ALLOWED_ORIGIN etc. set in the dashboard
+  "triggers": { "crons": ["*/10 * * * *"] }, // radar vs IMS gauge log, every 10 minutes
+  "kv_namespaces": [
+    { "binding": "CALIB" },                  // radar vs gauge log (created automatically on first deploy)
+    { "binding": "QUOTA" }                   // daily cap on Rainbow calls
+  ],
+  "observability": { "enabled": true }
+}
