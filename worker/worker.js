@@ -964,7 +964,8 @@ async function imsApiGet(path, env) {
   const r = await fetch(IMS_API + path, { headers: { Authorization: `ApiToken ${env.IMS_KEY}`, Accept: 'application/json' } });
   if (r.status === 401 || r.status === 403) throw new Error(`IMS API: token refused (HTTP ${r.status})`);
   if (!r.ok) throw new Error(`IMS API HTTP ${r.status}`);
-  return r.json();
+  const text = await r.text();
+  return text.trim() ? JSON.parse(text) : { data: [] };   // a new day's data has no readings yet just after midnight
 }
 const isRainName = (n) => /^rain$/i.test(String(n || '').trim());
 /** Active stations that measure rain: [{id, name, lat, lon}] */
