@@ -1113,6 +1113,7 @@ async function calibSummary(env, day, raw) {
     const list = await env.CALIB.list({ prefix: 'day-' });
     return { days: list.keys.map((k) => k.name.slice(4)) };
   }
+  if (day === 'fit') return calibFit(env);
   const rows = JSON.parse((await env.CALIB.get('day-' + day)) || '[]');
   const mm10 = (d) => dbzToRate(d) / 6;                                   // mm in 10 minutes at that rate
   const bins = [[0, 1], [1, 5], [5, 15], [15, 999]].map(([lo, hi]) => ({ gaugeMmH: `${lo}-${hi}`, n: 0, gauge: 0, pixel: 0, max1km: 0, max2km: 0 }));
@@ -1136,4 +1137,37 @@ async function calibSummary(env, day, raw) {
     wettestStations: Object.entries(st).sort((x, y) => y[1].gauge - x[1].gauge).slice(0, 12).map(([k, v]) => ({ station: k, ...fix(v) })),
     ...(raw ? { columns: ['t', 'station', 'gaugeMm10', 'dbzStart', 'dbzEnd', 'max1kmStart', 'max1kmEnd', 'max2kmEnd'], data: rows } : {})
   };
+}
+
+/** All days together: for each radar strength (dBZ, 5 dB steps), what the gauges really measured (mm/h).
+ *  Rows are grouped by the radar's strongest point within ~1 km (mean of the 10 minutes' start and end),
+ *  and separately by the pixel itself. dry = gauge rain while the radar within ~2 km showed none. */
+async function calibFit(env) {
+  const list = await env.CALIB.list({ prefix: 'day-' });
+  const groups = { max1km: {}, pixel: {} };
+  let rows = 0, wetGauge = 0, radarBlind = 0;
+  const blind = {};
+  for (const k of list.keys) {
+    for (const [, num, g, d0, d1, m0, m1, m2] of JSON.parse((await env.CALIB.get(k.name)) || '[]')) {
+      rows++;
+      const rate = g * 6;
+      if (g > 0) wetGauge++;
+      if (g > 0 && m2 < RAIN_DBZ) { radarBlind++; const n = IMS_STATIONS[num] ? IMS_STATIONS[num][0] : num; blind[n] = (blind[n] || 0) + 1; }
+      for (const [key, dbz] of [['max1km', (m0 + m1) / 2], ['pixel', (d0 + d1) / 2]]) {
+        const b = dbz < RAIN_DBZ ? 'dry' : String(Math.floor(dbz / 5) * 5);
+        const x = (groups[key][b] ||= { n: 0, sum: 0, rates: [], mp: 0 });
+        x.n++; x.sum += rate; x.mp += dbzToRate(dbz); if (x.rates.length < 4000) x.rates.push(rate);
+      }
+    }
+  }
+  const out = {};
+  for (const [key, bins] of Object.entries(groups)) {
+    out[key] = Object.entries(bins).sort((a, b) => (a[0] === 'dry' ? -1 : b[0] === 'dry' ? 1 : a[0] - b[0])).map(([bin, x]) => {
+      const r = x.rates.sort((a, b) => a - b), q = (p) => r[Math.min(r.length - 1, Math.floor(p * r.length))];
+      return { dbz: bin, n: x.n, gaugeMeanMmH: +(x.sum / x.n).toFixed(2), gaugeMedian: +q(0.5).toFixed(2), gaugeP75: +q(0.75).toFixed(2),
+        gaugeP90: +q(0.9).toFixed(2), formulaMmH: +(x.mp / x.n).toFixed(2), wetShare: +(r.filter((v) => v > 0).length / r.length).toFixed(2) };
+    });
+  }
+  return { days: list.keys.length, rows, wetGauge, radarBlind,
+    blindStations: Object.entries(blind).sort((a, b) => b[1] - a[1]).slice(0, 15), ...out };
 }
