@@ -19,14 +19,14 @@
  *   QUOTA            KV namespace used only for the daily Rainbow call counter
  */
 
-const WORKER_VERSION = '2.2';   // shown at the bottom of the app
+const WORKER_VERSION = '2.3';   // shown at the bottom of the app
 const RAINBOW_BASE = 'https://api.rainbow.ai/nowcast/v1/precip';
 const ACCU_URL = 'https://dataservice.accuweather.com/forecasts/v1/minute';
 const NO_COVERAGE_TTL = 24 * 3600; // coverage doesn't change; don't ask again for a day
 
 
 
-export { nearestImsCity, parseImsObs, israelToEpoch, calibRun, calibSummary };
+export { nearestImsCity, parseImsObs, israelToEpoch, calibRun, calibSummary, dbzToRateIL, dbzToRate };
 export default {
   // every 10 minutes (Cron Trigger): log radar vs IMS rain gauges, to calibrate the radar's rain intensity
   async scheduled(event, env, ctx) {
@@ -243,6 +243,20 @@ async function getBestNowcast(lat, lon, env, ctx) {
 function dbzToRate(dbz) {
   if (!Number.isFinite(dbz) || dbz <= 0) return 0;
   return Math.pow(Math.pow(10, dbz / 10) / 200, 1 / 1.6);
+}
+// Israel: RainViewer's colours against 3,221 ten-minute IMS gauge readings (18–29 Dec 2026, /calib?day=fit):
+// mean gauge rain (mm/h) for the strongest radar point within ~1 km, per 5 dBZ band (band centres).
+// The standard formula above gave 2–5x less. Between points: log-linear; above: the last slope, capped.
+const IL_RATE_TABLE = [[17.5, 2.15], [22.5, 3.19], [27.5, 4.52], [32.5, 7.8], [37.5, 13.03], [42.5, 22.73]];
+function dbzToRateIL(dbz) {
+  if (!Number.isFinite(dbz) || dbz < RAIN_DBZ) return 0;
+  const T = IL_RATE_TABLE, lg = (x) => Math.log10(x);
+  let i = 0;
+  if (dbz >= T[T.length - 1][0]) i = T.length - 2;
+  else while (i < T.length - 2 && dbz > T[i + 1][0]) i++;
+  const [d0, r0] = T[i], [d1, r1] = T[i + 1];
+  const v = Math.pow(10, lg(r0) + (lg(r1) - lg(r0)) * (dbz - d0) / (d1 - d0));
+  return Math.min(120, v);
 }
 
 function accuType(t) {
@@ -626,7 +640,7 @@ function combineMotion(list) {
  * prob = share of that circle with rain. rate = rain at the exact projected pixel (or the circle's
  * average when the circle is mostly wet).
  */
-function extrapolate(newG, motion, frameTime, maxMin = 60) {
+function extrapolate(newG, motion, frameTime, maxMin = 60, rateOf = dbzToRate) {
   const out = [];
   const { win, r, side, kmPerPx } = newG;
   for (let m = 0; m <= maxMin; m++) {
@@ -642,7 +656,7 @@ function extrapolate(newG, motion, frameTime, maxMin = 60) {
       if (x < 0 || y < 0 || x >= side || y >= side) continue;
       n++;
       const d = win[y * side + x];
-      if (d >= RAIN_DBZ) { wet++; sumRate += dbzToRate(d); }
+      if (d >= RAIN_DBZ) { wet++; sumRate += rateOf(d); }
     }
     let centre = 0;                                   // strongest pixel within ~1 km of the (moved) point
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -651,7 +665,7 @@ function extrapolate(newG, motion, frameTime, maxMin = 60) {
       if (x >= 0 && y >= 0 && x < side && y < side) centre = Math.max(centre, win[y * side + x]);
     }
     const prob = n ? wet / n : 0;
-    let rate = centre >= RAIN_DBZ ? dbzToRate(centre) : 0;
+    let rate = centre >= RAIN_DBZ ? rateOf(centre) : 0;
     if (!rate && prob >= 0.5) rate = sumRate / n;   // dry point inside rain: circle average, no jump to full strength
     out.push({ t: frameTime + m * 60, rate: Math.round(rate * 10) / 10, prob: Math.round(prob * 100) / 100 });
   }
@@ -708,11 +722,13 @@ async function radarAt(lat, lon, ctx, maps) {
   if (!past.length) throw new Error('RainViewer returned no radar frames');
   const frames = past.slice(-4);   // 30 minutes of radar
   const nowSec = Date.now() / 1000;
+  const rateOf = inIsrael(lat, lon) ? dbzToRateIL : dbzToRate;   // Israel: calibrated against IMS gauges
 
   const decoded = await Promise.all(frames.map((f) => radarFrame(maps.host, f.path, lat, lon, ctx)));
   const results = frames.map((f, k) => {
     const fr = decoded[k];
-    const rec = { time: f.time, ageMin: Math.round((nowSec - f.time) / 60), ...fr };
+    const rec = { time: f.time, ageMin: Math.round((nowSec - f.time) / 60), ...fr,
+      rateHereMmH: Math.round(rateOf(fr.hereDbz) * 10) / 10 };
     Object.defineProperty(rec, '_grid', { value: fr._grid, enumerable: false });
     return rec;
   });
@@ -735,7 +751,7 @@ async function radarAt(lat, lon, ctx, maps) {
     pairs.push(dt > 0 ? estimateMotion(results[i]._grid, results[i + 1]._grid, dt) : null);
   }
   const motion = combineMotion(pairs);
-  const minutes = motion ? extrapolate(b._grid, motion, b.time) : null;
+  const minutes = motion ? extrapolate(b._grid, motion, b.time, 60, rateOf) : null;
 
   // Self-check: motion from the two oldest frames, forecast the newest, compare
   let skill = null;
@@ -774,11 +790,11 @@ async function radarSummary(lat, lon, ctx) {
   const maps = await rvMaps(ctx);
   const past = (maps.radar && maps.radar.past) || [];
   const newest = past.length ? past[past.length - 1].time : 0;
-  return cached(`radar-v7-${newest}-${rlat}-${rlon}`, 900, ctx, async () => {
+  return cached(`radar-v8-${newest}-${rlat}-${rlon}`, 900, ctx, async () => {
     const r = await radarAt(rlat, rlon, ctx, maps);
     const L = r.latest;
     const near = L.nearestRain
-      ? { ...L.nearestRain, rateMmH: Math.round(dbzToRate(L.nearestRain.dbz) * 10) / 10 }
+      ? { ...L.nearestRain, rateMmH: Math.round((inIsrael(rlat, rlon) ? dbzToRateIL : dbzToRate)(L.nearestRain.dbz) * 10) / 10 }
       : null;
     return {
       source: 'rainviewer',

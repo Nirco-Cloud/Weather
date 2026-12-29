@@ -268,7 +268,7 @@
   /* =====================================================================
    * 1. Settings & state
    * ===================================================================== */
-  const APP_VERSION = '1.30';   // bump with every release
+  const APP_VERSION = '1.31';   // bump with every release
   const PROXY_URL = (document.querySelector('meta[name="weather-proxy"]')?.content || '').trim().replace(/\/+$/, '');
 
   const STORAGE_LOC = 'il_weather_last_location_v1';
@@ -706,13 +706,33 @@
     // "Now" = the strongest rain over us in the next ~3 minutes: radar pixels are ~1 km and the motion
     // estimate isn't exact, so a core 1–2 minutes away is really already here (Hod HaSharon, 6 Dec 2026)
     const rows = [0, 1, 2].map((m) => radarRowAt(radar, t0 + m * 60)).filter(Boolean);
+    let res;
     if (rows.length) {
       const wet = rows.filter(rowWet);
-      if (!wet.length) return { wet: false, rate: rows[0].rate, prob: rows[0].prob };
-      const top = wet.reduce((a, b) => ((b.rate || 0) > (a.rate || 0) ? b : a), wet[0]);
-      return { wet: true, rate: top.rate, prob: top.prob };
+      if (!wet.length) res = { wet: false, rate: rows[0].rate, prob: rows[0].prob };
+      else {
+        const top = wet.reduce((a, b) => ((b.rate || 0) > (a.rate || 0) ? b : a), wet[0]);
+        res = { wet: true, rate: top.rate, prob: top.prob };
+      }
+    } else res = { wet: !!radar.rainingHere, rate: radar.rateHereMmH || 0 };
+    return gaugeCheck(res, radar);
+  }
+  /** The nearest IMS rain gauge (within 10 km, reading under 40 min old) as mm/h, or 0 */
+  function gaugeRateMmH() {
+    const st = imsStation();
+    if (!st || !(st.km <= 10) || !((st.ageMin ?? 99) <= 40)) return 0;
+    return Math.max((st.rain10 || 0) * 6, (st.rain30 || 0) * 2);
+  }
+  // The radar underestimates Israeli rain (IMS gauges measured 2–5x more, Dec 2026 log) and misses some places
+  // entirely (Jerusalem hills). A gauge nearby that measured more wins; rain at a gauge where the radar shows
+  // nothing within 5 km counts as rain now.
+  function gaugeCheck(res, radar) {
+    const g = gaugeRateMmH(), st = imsStation();
+    if (res.wet && g > (res.rate || 0)) return { ...res, rate: g, gauge: true };
+    if (!res.wet && g >= 0.6 && (st.rain10 || 0) > 0 && (st.ageMin ?? 99) <= 30 && (radar.max5kmDbz || 0) < 15) {
+      return { wet: true, rate: g, prob: 1, gauge: true };
     }
-    return { wet: !!radar.rainingHere, rate: radar.rateHereMmH || 0 };
+    return res;
   }
 
   /** Will radar rain be over us in n minutes? */
@@ -1071,6 +1091,7 @@
     if (!h0 || h0.unknown || !h0.kind || (h0.kind !== 'rain' && h0.kind !== 'snow')) return;
     const kind = h0.kind, cur = levelOf(h0.rate, kind);
     if (!cur) return;
+    if (kind === 'rain' && gaugeRateMmH() >= (h0.rate || 0) && gaugeRateMmH() > 0) return;   // "now" came from the gauge: the radar's own levels would read as a sudden drop
     for (let m = 1; m <= 30 && m + 2 < hour.length; m++) {
       const lv = (x) => (x.nodata || x.maybe || x.kind !== kind ? 0 : levelOf(x.rate, kind));
       const a = lv(hour[m]);
