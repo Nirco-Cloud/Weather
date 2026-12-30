@@ -19,14 +19,14 @@
  *   QUOTA            KV namespace used only for the daily Rainbow call counter
  */
 
-const WORKER_VERSION = '2.3';   // shown at the bottom of the app
+const WORKER_VERSION = '2.4';   // shown at the bottom of the app
 const RAINBOW_BASE = 'https://api.rainbow.ai/nowcast/v1/precip';
 const ACCU_URL = 'https://dataservice.accuweather.com/forecasts/v1/minute';
 const NO_COVERAGE_TTL = 24 * 3600; // coverage doesn't change; don't ask again for a day
 
 
 
-export { nearestImsCity, parseImsObs, israelToEpoch, calibRun, calibSummary, dbzToRateIL, dbzToRate };
+export { nearestImsCity, parseImsObs, israelToEpoch, calibRun, calibSummary, dbzToRateIL, dbzToRate, imsRadarScore };
 export default {
   // every 10 minutes (Cron Trigger): log radar vs IMS rain gauges, to calibrate the radar's rain intensity
   async scheduled(event, env, ctx) {
@@ -369,7 +369,7 @@ function nearestDbz(r, g, b) {
 }
 
 /** Minimal PNG decoder (8-bit RGBA, RGB, greyscale or palette) */
-async function decodePng(buf) {
+async function decodePng(buf, crop) {   // crop: {w, h} = only the top-left w x h pixels are needed
   const u8 = new Uint8Array(buf);
   const dv = new DataView(buf);
   if (dv.getUint32(0) !== 0x89504e47) throw new Error('tile is not a PNG');
@@ -396,21 +396,29 @@ async function decodePng(buf) {
   const raw = new Uint8Array(await new Response(zipped.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const stride = width * bpp;
   const px = new Uint8Array(width * height * bpp);
-  for (let y = 0; y < height; y++) {
+  // Unfilter row by row, one tight loop per filter type; with crop only the needed left part of the needed rows
+  const W = crop ? Math.min(stride, crop.w * bpp) : stride, H = crop ? Math.min(height, crop.h) : height;
+  for (let y = 0; y < H; y++) {
     const f = raw[y * (stride + 1)];
-    const src = y * (stride + 1) + 1, dst = y * stride;
-    for (let i = 0; i < stride; i++) {
-      const x = raw[src + i];
-      const a = i >= bpp ? px[dst + i - bpp] : 0;
-      const b = y > 0 ? px[dst - stride + i] : 0;
-      const c = y > 0 && i >= bpp ? px[dst - stride + i - bpp] : 0;
-      let v;
-      if (f === 0) v = x;
-      else if (f === 1) v = x + a;
-      else if (f === 2) v = x + b;
-      else if (f === 3) v = x + ((a + b) >> 1);
-      else { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
-      px[dst + i] = v & 255;
+    const src = y * (stride + 1) + 1, dst = y * stride, up = dst - stride;
+    if (f === 0) { for (let i = 0; i < W; i++) px[dst + i] = raw[src + i]; }
+    else if (f === 1) {
+      for (let i = 0; i < bpp && i < W; i++) px[dst + i] = raw[src + i];
+      for (let i = bpp; i < W; i++) px[dst + i] = (raw[src + i] + px[dst + i - bpp]) & 255;
+    } else if (f === 2) {
+      if (y === 0) for (let i = 0; i < W; i++) px[dst + i] = raw[src + i];
+      else for (let i = 0; i < W; i++) px[dst + i] = (raw[src + i] + px[up + i]) & 255;
+    } else if (f === 3) {
+      for (let i = 0; i < W; i++) {
+        const a = i >= bpp ? px[dst + i - bpp] : 0, b = y > 0 ? px[up + i] : 0;
+        px[dst + i] = (raw[src + i] + ((a + b) >> 1)) & 255;
+      }
+    } else {
+      for (let i = 0; i < W; i++) {
+        const a = i >= bpp ? px[dst + i - bpp] : 0, b = y > 0 ? px[up + i] : 0, c = y > 0 && i >= bpp ? px[up + i - bpp] : 0;
+        const p = a + b - c, pa = p > a ? p - a : a - p, pb = p > b ? p - b : b - p, pc = p > c ? p - c : c - p;
+        px[dst + i] = (raw[src + i] + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
     }
   }
   return {
@@ -1096,6 +1104,74 @@ async function calibFrame(host, path, ctx) {
     return out;
   });
 }
+// IMS's own radar (ims.gov.il website, not an official API): a 940x940 palette PNG every 5 minutes, named by
+// Israel time. Its edges (from IMS's page code, via github.com/Amir-Yu/israeliWeather2day): south 29.4469,
+// west 31.7663, north 34.5319, east 37.8648, stretched in Web Mercator. Colours run blue (weak) -> teal ->
+// green -> yellow -> orange -> red (strong); the palette differs per image, so strength = 240 - hue
+// (0 = blue … 240 = red; 0 also for empty). Logged next to RainViewer to see which matches the gauges.
+const IMS_RADAR_BOUNDS = { s: 29.4468656950938161, w: 31.7662931774178858, n: 34.5318966003582659, e: 37.8648132475530090 };
+const IMS_SITE = 'https://ims.gov.il';
+const IMS_HEADERS = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 'Accept-Language': 'en-US,en;q=0.9', Referer: IMS_SITE + '/' };
+function imsRadarScore(r, g, b, a) {
+  if (!a || r + g + b < 40) return 0;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx - mn < 30) return 0;                                       // grey/white map marks, not rain
+  let h;
+  if (mx === r) h = (60 * ((g - b) / (mx - mn)) + 360) % 360;
+  else if (mx === g) h = 60 * ((b - r) / (mx - mn)) + 120;
+  else h = 60 * ((r - g) / (mx - mn)) + 240;
+  if (h > 300) h = 0;                                              // magenta/purple top end counts as strongest
+  return Math.max(1, Math.round(240 - Math.min(h, 240)));
+}
+async function imsRadarFrames(ctx) {
+  return cached('ims-radar-list-v1', 120, ctx, async () => {
+    const r = await fetch(`${IMS_SITE}/en/radar_satellite/1`, { headers: { ...IMS_HEADERS, Accept: 'application/json' } });
+    if (!r.ok) throw new Error(`IMS radar list HTTP ${r.status}`);
+    const items = ((((await r.json()) || {}).data || {}).types || {}).IMSRadar || [];
+    return items.filter((it) => typeof it.file_name === 'string' && it.file_name.startsWith('/') && /IMSRadar4GIS_\d{12}_/.test(it.file_name))
+      .map((it) => {
+        const m = it.file_name.match(/IMSRadar4GIS_(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)_/);
+        return { t: israelToEpoch(+m[1], +m[2], +m[3], +m[4], +m[5]), path: it.file_name };
+      });
+  });
+}
+async function imsCalibFrame(path, ctx) {
+  return cached(`calib-ims-v1${path}`, 10800, ctx, async () => {
+    const r = await fetch(IMS_SITE + path, { headers: { ...IMS_HEADERS, Accept: 'image/png,image/*' } });
+    if (!r.ok) throw new Error(`IMS radar image HTTP ${r.status}`);
+    const B = IMS_RADAR_BOUNDS, my = (la) => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360));
+    // only the part of the image up to the easternmost / southernmost station is decoded (CPU)
+    const SIDE = 940, maxLon = Math.max(...Object.values(IMS_STATIONS).map((v) => v[2])), minLat = Math.min(...Object.values(IMS_STATIONS).map((v) => v[1]));
+    const img = await decodePng(await r.arrayBuffer(), { w: Math.ceil((maxLon - B.w) / (B.e - B.w) * SIDE) + 8, h: Math.ceil((my(B.n) - my(minLat)) / (my(B.n) - my(B.s)) * SIDE) + 8 });
+    const kmPx = ((B.e - B.w) / img.width) * 111.32 * Math.cos(31.5 * Math.PI / 180);   // ~0.6 km
+    const r1 = Math.max(1, Math.round(1.1 / kmPx)), r2 = Math.round(2.2 / kmPx);
+    const out = {};
+    for (const [num, [, la, lo]] of Object.entries(IMS_STATIONS)) {
+      const x = Math.floor((lo - B.w) / (B.e - B.w) * img.width), y = Math.floor((my(B.n) - my(la)) / (my(B.n) - my(B.s)) * img.height);
+      let p = 0, m1 = 0, m2 = 0;
+      for (let dy = -r2; dy <= r2; dy++) for (let dx = -r2; dx <= r2; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= img.width || yy >= img.height || dx * dx + dy * dy > r2 * r2) continue;
+        const v = imsRadarScore(...img.rgba(xx, yy));
+        if (!dx && !dy) p = v;
+        if (dx * dx + dy * dy <= r1 * r1 && v > m1) m1 = v;
+        if (v > m2) m2 = v;
+      }
+      out[num] = [p, m1, m2];
+    }
+    return out;
+  });
+}
+/** IMS radar samples for the 10 minutes ending at t: [pixel at end, max ~1 km at start, max ~1 km at end, max ~2 km at end] */
+async function imsCalibAt(t, ctx) {
+  try {
+    const frames = await imsRadarFrames(ctx);
+    const f0 = frames.find((f) => f.t === t - 600), f1 = frames.find((f) => f.t === t);
+    if (!f1) return null;
+    const [a, b] = await Promise.all([f0 ? imsCalibFrame(f0.path, ctx) : null, imsCalibFrame(f1.path, ctx)]);
+    return { a, b };
+  } catch (e) { console.log('ims radar: ' + (e.message || e)); return null; }
+}
 const ilDay = (t) => new Date((t + 7200) * 1000).toISOString().slice(0, 10);   // Israel winter date (logging only)
 async function calibRun(env, ctx) {
   if (!env.CALIB) return { skipped: 'no CALIB KV binding' };
@@ -1110,17 +1186,19 @@ async function calibRun(env, ctx) {
   const day = 'day-' + ilDay(t);
   const old = JSON.parse((await env.CALIB.get(day)) || '[]');
   if (old.some((r) => r[0] === t)) return { skipped: 'already logged', t };
-  const [a, b] = await Promise.all([calibFrame(maps.host, frames.get(t - 600), ctx), calibFrame(maps.host, frames.get(t), ctx)]);
+  const [a, b, im] = await Promise.all([calibFrame(maps.host, frames.get(t - 600), ctx), calibFrame(maps.host, frames.get(t), ctx), imsCalibAt(t, ctx)]);
   const rows = [];
   for (const [num, list] of Object.entries(obs.stations)) {
     const g = (list.find((r) => r[0] === t) || [])[1];
     if (g == null || !a[num] || !b[num]) continue;
-    if (g <= 0 && a[num][2] < RAIN_DBZ && b[num][2] < RAIN_DBZ) continue;   // dry at the gauge and around it
-    rows.push([t, +num, g, a[num][0], b[num][0], a[num][1], b[num][1], b[num][2]]);
+    const i0 = im && im.a ? im.a[num] : null, i1 = im ? im.b[num] : null;
+    if (g <= 0 && a[num][2] < RAIN_DBZ && b[num][2] < RAIN_DBZ && !(i1 && i1[2] > 0)) continue;   // dry at the gauge and around it
+    rows.push([t, +num, g, a[num][0], b[num][0], a[num][1], b[num][1], b[num][2],
+      i1 ? i1[0] : null, i0 ? i0[1] : null, i1 ? i1[1] : null, i1 ? i1[2] : null]);
   }
-  if (!rows.length) return { skipped: 'dry', t };
+  if (!rows.length) return { skipped: 'dry', t, ims: !!im };
   await env.CALIB.put(day, JSON.stringify(old.concat(rows)), { expirationTtl: CALIB_TTL_DAYS * 86400 });
-  return { logged: rows.length, t, day };
+  return { logged: rows.length, t, day, ims: !!im };
 }
 /** Totals per day: gauge rain vs the radar's rain (Marshall-Palmer) at the pixel and at the strongest pixel nearby */
 async function calibSummary(env, day, raw) {
@@ -1151,7 +1229,7 @@ async function calibSummary(env, day, raw) {
     gaugeOverRadar: { pixel: pixel ? r1(gauge / pixel) : null, max1km: max1 ? r1(gauge / max1) : null },
     byGaugeIntensity: bins.map(fix),
     wettestStations: Object.entries(st).sort((x, y) => y[1].gauge - x[1].gauge).slice(0, 12).map(([k, v]) => ({ station: k, ...fix(v) })),
-    ...(raw ? { columns: ['t', 'station', 'gaugeMm10', 'dbzStart', 'dbzEnd', 'max1kmStart', 'max1kmEnd', 'max2kmEnd'], data: rows } : {})
+    ...(raw ? { columns: ['t', 'station', 'gaugeMm10', 'dbzStart', 'dbzEnd', 'max1kmStart', 'max1kmEnd', 'max2kmEnd', 'imsPixelEnd', 'imsMax1kmStart', 'imsMax1kmEnd', 'imsMax2kmEnd'], data: rows } : {})
   };
 }
 
@@ -1160,13 +1238,21 @@ async function calibSummary(env, day, raw) {
  *  and separately by the pixel itself. dry = gauge rain while the radar within ~2 km showed none. */
 async function calibFit(env) {
   const list = await env.CALIB.list({ prefix: 'day-' });
-  const groups = { max1km: {}, pixel: {} };
-  let rows = 0, wetGauge = 0, radarBlind = 0;
-  const blind = {};
+  const groups = { max1km: {}, pixel: {}, imsMax1km: {} };
+  let rows = 0, wetGauge = 0, radarBlind = 0, imsRows = 0, imsBlind = 0;
+  const blind = {}, iblind = {};
   for (const k of list.keys) {
-    for (const [, num, g, d0, d1, m0, m1, m2] of JSON.parse((await env.CALIB.get(k.name)) || '[]')) {
+    for (const [, num, g, d0, d1, m0, m1, m2, ip, i0, i1, i2] of JSON.parse((await env.CALIB.get(k.name)) || '[]')) {
       rows++;
       const rate = g * 6;
+      if (i1 != null) {
+        imsRows++;
+        if (g > 0 && !i2) { imsBlind++; const n = IMS_STATIONS[num] ? IMS_STATIONS[num][0] : num; iblind[n] = (iblind[n] || 0) + 1; }
+        const sc = i0 != null ? Math.max(i0, i1) : i1, bin = sc ? String(Math.floor(sc / 20) * 20) : 'dry';
+        const x = (groups.imsMax1km[bin] ||= { n: 0, sum: 0, rates: [], mp: 0 });
+        x.n++; x.sum += rate; if (x.rates.length < 4000) x.rates.push(rate);
+      }
+      if (m2 == null) continue;
       if (g > 0) wetGauge++;
       if (g > 0 && m2 < RAIN_DBZ) { radarBlind++; const n = IMS_STATIONS[num] ? IMS_STATIONS[num][0] : num; blind[n] = (blind[n] || 0) + 1; }
       for (const [key, dbz] of [['max1km', (m0 + m1) / 2], ['pixel', (d0 + d1) / 2]]) {
@@ -1184,6 +1270,7 @@ async function calibFit(env) {
         gaugeP90: +q(0.9).toFixed(2), formulaMmH: +(x.mp / x.n).toFixed(2), wetShare: +(r.filter((v) => v > 0).length / r.length).toFixed(2) };
     });
   }
-  return { days: list.keys.length, rows, wetGauge, radarBlind,
-    blindStations: Object.entries(blind).sort((a, b) => b[1] - a[1]).slice(0, 15), ...out };
+  return { days: list.keys.length, rows, wetGauge, radarBlind, imsRows, imsBlind,
+    blindStations: Object.entries(blind).sort((a, b) => b[1] - a[1]).slice(0, 15),
+    imsBlindStations: Object.entries(iblind).sort((a, b) => b[1] - a[1]).slice(0, 15), ...out };
 }
